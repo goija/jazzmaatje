@@ -1,4 +1,6 @@
 # Jazzmaatje
+## Terminatie & Guards (BlooP / FlooP-parallel)
+De Kaprekar- en iteratielussen combineren een harde staplimiet (`maxIter`, analoog aan de *bounded loop*-gedachte uit BlooP) met domeinspecifieke guard-checks (repdigits zoals `1111` en herhaalde toestanden in `seen`). Zo blijft de UI responsief bij onbegrensde zoeklussen (*FlooP / μ-zoeken*) zonder te doen alsof een runtime-limiet het stopprobleem oplost.
 
 # G-Mouse Geodesie, Radio/NTP, 60 JiaZi, LAN/Wireshark Audit & W3C Solid POD Cockpit
 
