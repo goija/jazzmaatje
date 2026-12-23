@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html lang="nl"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="bauhaus">
+  <title>Kleur, Kompas &amp; Polyritmiek — Kandinsky Klanklaboratorium</title>
+  <link href="Kleur,%20Kompas%20&amp;%20Polyritmiek%20%E2%80%94%20Kandinsky%20Klanklaboratorium_files/css2_dD-g.css" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Bauhaus surfaces */
+      --background: #f5f0e8;
+      --surface-container-low: #f2ede5;
+      --surface-container: #eee9e0;
+      --surface-container-high: #e8e3da;
+
+      /* Ink */
+      --on-surface: #1a1a1a;
+      --on-surface-variant: #4a4a4a;
+
+      /* Lines */
+      --outline: #1a1a1a;
+      --outline-variant: #d0cbc3;
+
+      /* Accents */
+      --primary: #1a1a1a;
+      --on-primary: #ffffff;
+      --primary-container: #ffcc00;
+      --on-primary-container: #1a1a1a;
+      --secondary: #e63b2e;
+      --tertiary: #0055ff;
+      --on-tertiary: #ffffff;
+      --error: #cc0000;
+      --on-error: #ffffff;
+
+      /* Notebook 4th color (Groen) + semantic */
+      --kandinsky-green: #146c3a;
+      --on-kandinsky-green: #ffffff;
+      --positive: #146c3a;
+      --warning: #9a7300;
+      --focus: #0055ff;
+
+      /* Data series */
+      --data-1: #e63b2e;
+      --data-2: #0055ff;
+      --data-3: #1a1a1a;
+      --data-4: #9a7300;
+      --data-context: #b5afa5;
+
+      /* Fonts */
+      --font-headline: 'Space Grotesk', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Space Grotesk', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --border-thick: 3px solid var(--outline);
+      --border-medium: 2px solid var(--outline);
+      --offset-shadow: 5px 5px 0 var(--outline);
+      --offset-shadow-sm: 3px 3px 0 var(--outline);
+      --rule-heavy: 6px solid var(--outline);
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2.1rem, 1.4rem + 2.4vw, 3.5rem);
+      --headline-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header & Bauhaus Title */
+    .hero-header {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+      border-bottom: var(--rule-heavy);
+      padding-bottom: var(--space-lg);
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .title mark {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding-inline: var(--space-xs);
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin: 0;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .metric-tile {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      box-shadow: var(--offset-shadow-sm);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .metric-tile.accent-blue {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+    .metric-tile.accent-blue .metric-caption {
+      color: var(--on-tertiary);
+    }
+
+    .metric-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+      margin-block: var(--space-xs);
+    }
+
+    .metric-caption {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Bauhaus Block */
+    .block {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+    }
+
+    /* Transport & Presets Bar */
+    .control-deck {
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    .transport-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      justify-content: space-between;
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-md);
+    }
+
+    .transport-primary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-shadow-sm);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: var(--on-primary);
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--outline);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--outline);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-play {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      min-width: 152px;
+    }
+
+    .btn-play.is-playing {
+      background: var(--primary);
+      color: var(--primary-container);
+    }
+
+    .btn-toggle.is-active {
+      background: var(--tertiary);
+      color: var(--on-tertiary);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-sm);
+      border-width: 2px;
+      box-shadow: 2px 2px 0 var(--outline);
+    }
+
+    .btn-sm:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 0 0 0 var(--outline);
+    }
+
+    /* Inputs & Selects */
+    .tempo-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+    }
+
+    input[type="range"] {
+      accent-color: var(--tertiary);
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .input-num {
+      width: 72px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: transparent;
+      border: none;
+      border-bottom: var(--border-thick);
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .input-num:focus-visible {
+      border-bottom-color: var(--tertiary);
+    }
+
+    .select-box {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      border: none;
+      border-bottom: var(--border-thick);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .select-box:focus-visible {
+      border-bottom-color: var(--tertiary);
+    }
+
+    .preset-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .preset-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .status-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background: var(--surface-container);
+      border: var(--border-medium);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 2px var(--space-sm);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Visual Stage: Compass + Linear Grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .viz-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .viz-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--border-thick);
+      padding-bottom: var(--space-sm);
+    }
+
+    .viz-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    .viz-meta {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 400px;
+      min-height: 320px;
+      border: var(--border-medium);
+      background: var(--background);
+    }
+
+    .canvas-wrap.matrix-wrap {
+      height: 320px;
+      min-height: 280px;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .coincidence-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .formula-line {
+      font-family: var(--font-label);
+      font-weight: 700;
+    }
+
+    .coincidence-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border: var(--border-medium);
+      min-height: 48px;
+    }
+
+    .coincidence-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border: var(--border-medium);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      background: var(--surface-container-low);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .coincidence-pill.is-hit {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .color-swatch {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border: 2px solid var(--outline);
+    }
+    .swatch-yellow { background: var(--primary-container); }
+    .swatch-red { background: var(--secondary); }
+    .swatch-blue { background: var(--tertiary); }
+    .swatch-green { background: var(--kandinsky-green); }
+
+    /* Kandinsky 4-Layer Studio Cards */
+    .section-open {
+      --accent: var(--secondary);
+      border-top: var(--space-sm) solid var(--accent);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .section-open.accent-blue { --accent: var(--tertiary); }
+    .section-open.accent-yellow { --accent: var(--primary-container); }
+    .section-open.accent-black { --accent: var(--primary); }
+
+    .section-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--headline-size);
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin: 0;
+    }
+
+    .layers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+
+    .layer-card {
+      container-type: inline-size;
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .layer-card.is-muted {
+      background: var(--surface-container-high);
+      opacity: 0.78;
+    }
+
+    .layer-card.is-pulsing {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0 var(--outline);
+    }
+
+    .layer-band {
+      height: 12px;
+      border-bottom: var(--border-thick);
+    }
+    .layer-band.band-yellow { background: var(--primary-container); }
+    .layer-band.band-red { background: var(--secondary); }
+    .layer-band.band-blue { background: var(--tertiary); }
+    .layer-band.band-green { background: var(--kandinsky-green); }
+
+    .layer-body {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .layer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--border-medium);
+      padding-bottom: var(--space-sm);
+    }
+
+    .layer-identity {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .shape-badge {
+      width: 36px;
+      height: 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: var(--border-medium);
+      background: var(--background);
+      flex-shrink: 0;
+    }
+
+    .layer-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .layer-role {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .layer-actions {
+      display: flex;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+
+    .layer-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    @container (max-width: 430px) {
+      .layer-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .layer-readout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 2px solid var(--outline-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tag-solid {
+      display: inline-block;
+      padding: 2px var(--space-sm);
+      border: var(--border-medium);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .tag-yellow { background: var(--primary-container); color: var(--on-primary-container); }
+    .tag-blue { background: var(--tertiary); color: var(--on-tertiary); }
+    .tag-green { background: var(--kandinsky-green); color: var(--on-kandinsky-green); }
+    .tag-black { background: var(--primary); color: var(--on-primary); }
+
+    /* Theory & Notebook Reference Section */
+    .divider {
+      border-top: var(--rule-heavy);
+      margin-block: var(--space-xl);
+    }
+
+    .theory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .theory-card {
+      border: var(--border-thick);
+      border-radius: var(--rounded);
+      box-shadow: var(--offset-shadow);
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .theory-card.featured-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .theory-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      margin: 0;
+    }
+
+    .theory-card p, .theory-card ul {
+      margin: 0;
+      font-size: var(--body-size);
+      max-width: 65ch;
+    }
+
+    .theory-card ul {
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .mapping-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mapping-table th {
+      text-align: left;
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-sm);
+      border-bottom: var(--border-thick);
+    }
+
+    .mapping-table td {
+      padding: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+
+    .source-footer {
+      border-top: var(--border-thick);
+      padding-top: var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 1024px) {
+      .hero-header { grid-template-columns: 1fr; }
+      .stage-grid { grid-template-columns: 1fr; }
+      .theory-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 780px) {
+      .layers-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .canvas-wrap { height: 320px; min-height: 300px; }
+      .canvas-wrap.matrix-wrap { height: 280px; min-height: 260px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- HEADER -->
+    <header class="hero-header">
+      <div>
+        <span class="kicker">Klank- &amp; Kleurcompositie</span>
+        <h1 class="title">Kleur, Kompas &amp; <mark>Polyritmiek</mark></h1>
+        <p class="lede">
+          Koppel West-Afrikaanse en jazz-polyritmes (3:2, 4:3, 5:4) en oneven maatsoorten (5/4, 7/4, 11/8) aan de vier Kandinsky-kleuren en richtingen uit het notebook. Kies per kleur een ritmische laag, klankkleur en harmonie, en hoor én zie hoe de slagen ruimtelijk samenvallen.
+        </p>
+      </div>
+      <div class="hero-metrics" aria-live="polite">
+        <div class="metric-tile">
+          <span class="metric-label">Actieve verhouding</span>
+          <span class="metric-value" id="hud-ratio">4 : 2 : 3 : 1</span>
+          <span class="metric-caption" id="hud-mode-label">Polyritmiek (gelijke tijdspanne)</span>
+        </div>
+        <div class="metric-tile accent-blue">
+          <span class="metric-label">Synchronisatie-raster</span>
+          <span class="metric-value" id="hud-lcm">12 stp</span>
+          <span class="metric-caption" id="hud-coincidences">2 samenvalpunten per cyclus</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- TRANSPORT & PRESETS -->
+    <section class="block control-deck" aria-label="Transport en instellingen">
+      <div class="transport-row">
+        <div class="transport-primary">
+          <div class="field-group">
+            <span class="field-label">Weergave</span>
+            <button type="button" class="btn btn-play is-playing" id="btn-play" onclick="togglePlay()"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg><span>Stoppen</span></button>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="slider-tempo">Tempo (BPM)</label>
+            <div class="tempo-controls">
+              <input type="range" id="slider-tempo" min="40" max="160" value="84" oninput="syncTempoFromSlider(this.value)">
+              <input type="number" id="input-tempo" class="input-num" min="40" max="160" value="84" oninput="syncTempoFromNumber(this.value)" aria-label="Tempo in slagen per minuut">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="select-timing-mode">Ritmesysteem</label>
+            <select id="select-timing-mode" class="select-box" onchange="setTimingMode(this.value)">
+              <option value="polyrhythm" selected="selected">Polyritmiek (vaste cyclus, gelijke duur)</option>
+              <option value="polymeter">Polymetriek (vaste stap-puls, verschuivend)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="select-harmony">Harmoniesysteem (Notebook)</label>
+            <select id="select-harmony" class="select-box" onchange="setHarmonySystem(this.value)">
+              <option value="dim7" selected="selected">g°7 Akkoord — G, Bes, Des, E + F#3 (Door de wereld)</option>
+              <option value="ruimte">Ruimte Naar Klank — 92,5 / 185 / 370 Hz + Ruis</option>
+              <option value="ebminor">Es-mineur Blues / Mbira (Take Five &amp; West-Afrika)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="transport-primary">
+          <div class="field-group">
+            <span class="field-label">Eclips-verduistering (12:03)</span>
+            <button type="button" class="btn btn-toggle" id="btn-eclipse" onclick="toggleEclipse()" aria-pressed="false"><span>Eclips-filter: Uit</span></button>
+          </div>
+          <div class="field-group">
+            <span class="field-label">Herstel</span>
+            <button type="button" class="btn" id="btn-reset" onclick="resetDefaults(this)">Standaard</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="preset-strip" role="group" aria-label="Voorinstellingen uit het notebook">
+        <span class="field-label">Voorinstellingen:</span>
+        <button type="button" class="btn btn-sm preset-btn is-active" id="preset-32" onclick="applyPreset('hemiola32')">3:2 Hemiola (Boter-ezelbrug)</button>
+        <button type="button" class="btn btn-sm preset-btn" id="preset-435" onclick="applyPreset('vlecht435')">4:3 &amp; 5:4 Vlecht</button>
+        <button type="button" class="btn btn-sm preset-btn" id="preset-54" onclick="applyPreset('takefive54')">Take Five (5/4 = 3+2)</button>
+        <button type="button" class="btn btn-sm preset-btn" id="preset-eclips" onclick="applyPreset('doorDeWereld')">g°7 &amp; Zonsverduistering 12:03</button>
+        <button type="button" class="btn btn-sm preset-btn" id="preset-polymeter" onclick="applyPreset('polymeter5711')">Polymetriek 5 · 7 · 11</button>
+      </div>
+
+      <div class="status-banner" id="status-banner" aria-live="polite">
+        <div>
+          <span class="status-tag" id="status-tag">Speelt</span>
+          <span id="status-text">Kijk hoe de rode leesvector de kleur-nodes raakt en luister naar de ruimtelijke kompas-scheiding.</span>
+        </div>
+        <span class="viz-meta" id="audio-status">Web Audio actief (48000 Hz)</span>
+      </div>
+    </section>
+
+    <!-- AUDIOVISUAL STAGE -->
+    <section class="stage-grid" aria-label="Audiovisuele weergave van kompas en partituur">
+      <!-- Radial Compass & Cardioid -->
+      <article class="block viz-panel">
+        <div class="viz-head">
+          <h2 class="viz-title">Kompas, Cardioïde &amp; Rode Leesvector</h2>
+          <span class="viz-meta" id="compass-readout">Azimut: 326° (Noord)</span>
+        </div>
+        <div class="canvas-wrap" id="compass-wrap">
+          <canvas id="compass-canvas" aria-label="Radiaal polyritme-kompas met vier concentrische Kandinsky-kleurbanen en de rode leesvector" width="501" height="400"></canvas>
+        </div>
+        <div class="coincidence-bar" id="coincidence-feed">
+          <span class="field-label">Samenvallende kleuren:</span>
+          <span class="coincidence-pill is-hit" id="live-coincidence">Blauw + Rood vallen samen!</span>
+        </div>
+      </article>
+
+      <!-- Linear Raster & Stippenmatrix -->
+      <article class="block viz-panel">
+        <div class="viz-head">
+          <h2 class="viz-title">Kleur-raster &amp; Stippenmatrix</h2>
+          <span class="viz-meta" id="matrix-readout">Cyclus: 90%</span>
+        </div>
+        <div class="canvas-wrap matrix-wrap" id="matrix-wrap">
+          <canvas id="matrix-canvas" aria-label="Lineaire grafische partituur met horizontale kleurbanen voor Blauw, Rood, Geel en Groen en verticale samenval-lijnen" width="598" height="320"></canvas>
+        </div>
+        <div class="coincidence-bar" id="coincidence-summary">
+          <span class="field-label">Knooppunten in deze cyclus:</span>
+          <div id="coincidence-chips" class="coincidence-chips"><span class="coincidence-pill"><span class="color-swatch swatch-blue" title="Blauw"></span><span class="color-swatch swatch-red" title="Rood"></span><span class="color-swatch swatch-yellow" title="Geel"></span><span class="color-swatch swatch-green" title="Groen"></span><span>1/12</span></span><span class="coincidence-pill"><span class="color-swatch swatch-blue" title="Blauw"></span><span class="color-swatch swatch-red" title="Rood"></span><span>7/12</span></span></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- PER-COLOR LAYER CONTROLS -->
+    <section class="section-open accent-yellow" aria-label="Configuratie per Kandinsky-kleur">
+      <div class="section-header-row">
+        <div>
+          <span class="kicker">Vierkleurenakkoord &amp; Klankfamilies</span>
+          <h2 class="section-heading">Kies per Kandinsky-kleur ritme, klankkleur &amp; kompasrichting</h2>
+        </div>
+        <span class="viz-meta">Volgorde van het raster: Blauw (boven) · Rood · Geel · Groen (onder)</span>
+      </div>
+
+      <div class="layers-grid" id="layers-grid">
+            <article class="layer-card" id="card-blue">
+              <div class="layer-band band-blue" aria-hidden="true"></div>
+              <div class="layer-body">
+                <div class="layer-top">
+                  <div class="layer-identity">
+                    <span class="shape-badge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="#0055ff" stroke="#1a1a1a" stroke-width="2.5"></circle></svg></span>
+                    <div>
+                      <h3 class="layer-name">Blauw</h3>
+                      <p class="layer-role">Cirkel · Diep &amp; Pedaaltoon (bovenste rastervak)</p>
+                    </div>
+                  </div>
+                  <div class="layer-actions">
+                    <button type="button" class="btn btn-sm" onclick="previewLayer('blue')" title="Hoor deze kleurklank">Hoor</button>
+                    <button type="button" class="btn btn-sm " onclick="toggleSolo('blue')" aria-pressed="false">Solo</button>
+                    <button type="button" class="btn btn-sm preset-btn is-active" onclick="toggleEnabled('blue')" aria-pressed="true">Aan</button>
+                  </div>
+                </div>
+
+                <div class="layer-controls">
+                  <div class="field-group">
+                    <label class="field-label" for="rhythm-blue">Ritmische laag</label>
+                    <select id="rhythm-blue" class="select-box" onchange="updateLayerField('blue', 'rhythmId', this.value)">
+                      <option value="1">1 — Ankerpuls</option><option value="2">2 — Binaire puls (1-2)</option><option value="3">3 — Triool / 3:2 tegenritme</option><option value="4" selected="selected">4 — Vierkwarts-verdeling</option><option value="5">5 — Kwintool / 5:4 tegenritme</option><option value="6">6 — Sextool (6:4)</option><option value="7">7 — Septool (7 stappen)</option><option value="11">11 — Elf-delig patroon</option><option value="5_32">5/4 (3 + 2) — Take Five</option><option value="5_23">5/4 (2 + 3) — Omgekeerd</option><option value="7_223">7/4 (2 + 2 + 3) — Oneven</option><option value="7_43">7/4 (4 + 3) — Sting / Colaiuta</option><option value="11_443">11/8 (4 + 4 + 3) — Aretha</option><option value="swing">Swing 2:1 (Triolen-feel)</option><option value="trochee">Trochee (DUM-da × 5)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="timbre-blue">Klankkleur</label>
+                    <select id="timbre-blue" class="select-box" onchange="updateLayerField('blue', 'timbre', this.value)">
+                      <option value="sine">Sinustoon (Wehinger / helder)</option><option value="tama">Talkin Drum / Djembé (tama)</option><option value="mbira">Mbira Duimpiano (metaaltong)</option><option value="pedal" selected="selected">Pedaaltoon / Spectrum (liggend)</option><option value="noise">Gefilterde Windruis (Beaufort)</option><option value="bell">Eclips-Bel / Corona (FM)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="pitch-blue">Toon &amp; Harmonie</label>
+                    <select id="pitch-blue" class="select-box" onchange="updateLayerField('blue', 'pitchId', this.value)">
+                      <option value="fsharp3">F#3 — Leidtoon (185,0 Hz)</option><option value="g3">G3 — Grondtoon g°7 (196,0 Hz)</option><option value="bes3">Bes3 — Kleine terts (233,1 Hz)</option><option value="des4">Des4 — Verminderde kwint (277,2 Hz)</option><option value="e4" selected="selected">E4 — Verminderd septiem (329,6 Hz)</option><option value="fsharp4">F#4 — Zuiderkern (370,0 Hz)</option><option value="quarter">Roze stip — Kwarttoon (+50¢, 190,4 Hz)</option><option value="north92">Noord — Diepe bas (92,5 Hz)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="azimuth-blue">Kompasrichting (Azimut)</label>
+                    <select id="azimuth-blue" class="select-box" onchange="updateLayerField('blue', 'azimuth', Number(this.value))">
+                      <option value="0">Noord (0° · Centrum)</option><option value="45">Noordoost (+45° · Rechtsvoor)</option><option value="90">Oost (+90° · Rechts)</option><option value="135">Zuidoost (+135° · Rechtsachter)</option><option value="180">Zuid (180° · Kern)</option><option value="225">Zuidwest (-135° · Linksachter)</option><option value="270" selected="selected">West (-90° · Links)</option><option value="315">Noordwest (-45° · Linksvoor)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="vol-blue">Laagvolume (72%)</label>
+                  <input type="range" id="vol-blue" min="0.1" max="1" step="0.05" value="0.7" oninput="updateLayerVolume('blue', Number(this.value))">
+                </div>
+
+                <div class="layer-readout">
+                  <span class="tag-solid tag-blue" id="steps-tag-blue">4 slagen</span>
+                  <span id="freq-az-blue">329.6 Hz · 270°</span>
+                </div>
+              </div>
+            </article>
+          
+            <article class="layer-card" id="card-red">
+              <div class="layer-band band-red" aria-hidden="true"></div>
+              <div class="layer-body">
+                <div class="layer-top">
+                  <div class="layer-identity">
+                    <span class="shape-badge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" fill="#e63b2e" stroke="#1a1a1a" stroke-width="2.5"></rect></svg></span>
+                    <div>
+                      <h3 class="layer-name">Rood</h3>
+                      <p class="layer-role">Vierkant · Stuwend &amp; Leesvector</p>
+                    </div>
+                  </div>
+                  <div class="layer-actions">
+                    <button type="button" class="btn btn-sm" onclick="previewLayer('red')" title="Hoor deze kleurklank">Hoor</button>
+                    <button type="button" class="btn btn-sm " onclick="toggleSolo('red')" aria-pressed="false">Solo</button>
+                    <button type="button" class="btn btn-sm preset-btn is-active" onclick="toggleEnabled('red')" aria-pressed="true">Aan</button>
+                  </div>
+                </div>
+
+                <div class="layer-controls">
+                  <div class="field-group">
+                    <label class="field-label" for="rhythm-red">Ritmische laag</label>
+                    <select id="rhythm-red" class="select-box" onchange="updateLayerField('red', 'rhythmId', this.value)">
+                      <option value="1">1 — Ankerpuls</option><option value="2" selected="selected">2 — Binaire puls (1-2)</option><option value="3">3 — Triool / 3:2 tegenritme</option><option value="4">4 — Vierkwarts-verdeling</option><option value="5">5 — Kwintool / 5:4 tegenritme</option><option value="6">6 — Sextool (6:4)</option><option value="7">7 — Septool (7 stappen)</option><option value="11">11 — Elf-delig patroon</option><option value="5_32">5/4 (3 + 2) — Take Five</option><option value="5_23">5/4 (2 + 3) — Omgekeerd</option><option value="7_223">7/4 (2 + 2 + 3) — Oneven</option><option value="7_43">7/4 (4 + 3) — Sting / Colaiuta</option><option value="11_443">11/8 (4 + 4 + 3) — Aretha</option><option value="swing">Swing 2:1 (Triolen-feel)</option><option value="trochee">Trochee (DUM-da × 5)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="timbre-red">Klankkleur</label>
+                    <select id="timbre-red" class="select-box" onchange="updateLayerField('red', 'timbre', this.value)">
+                      <option value="sine">Sinustoon (Wehinger / helder)</option><option value="tama" selected="selected">Talkin Drum / Djembé (tama)</option><option value="mbira">Mbira Duimpiano (metaaltong)</option><option value="pedal">Pedaaltoon / Spectrum (liggend)</option><option value="noise">Gefilterde Windruis (Beaufort)</option><option value="bell">Eclips-Bel / Corona (FM)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="pitch-red">Toon &amp; Harmonie</label>
+                    <select id="pitch-red" class="select-box" onchange="updateLayerField('red', 'pitchId', this.value)">
+                      <option value="fsharp3">F#3 — Leidtoon (185,0 Hz)</option><option value="g3">G3 — Grondtoon g°7 (196,0 Hz)</option><option value="bes3">Bes3 — Kleine terts (233,1 Hz)</option><option value="des4" selected="selected">Des4 — Verminderde kwint (277,2 Hz)</option><option value="e4">E4 — Verminderd septiem (329,6 Hz)</option><option value="fsharp4">F#4 — Zuiderkern (370,0 Hz)</option><option value="quarter">Roze stip — Kwarttoon (+50¢, 190,4 Hz)</option><option value="north92">Noord — Diepe bas (92,5 Hz)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="azimuth-red">Kompasrichting (Azimut)</label>
+                    <select id="azimuth-red" class="select-box" onchange="updateLayerField('red', 'azimuth', Number(this.value))">
+                      <option value="0">Noord (0° · Centrum)</option><option value="45">Noordoost (+45° · Rechtsvoor)</option><option value="90">Oost (+90° · Rechts)</option><option value="135">Zuidoost (+135° · Rechtsachter)</option><option value="180" selected="selected">Zuid (180° · Kern)</option><option value="225">Zuidwest (-135° · Linksachter)</option><option value="270">West (-90° · Links)</option><option value="315">Noordwest (-45° · Linksvoor)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="vol-red">Laagvolume (85%)</label>
+                  <input type="range" id="vol-red" min="0.1" max="1" step="0.05" value="0.85" oninput="updateLayerVolume('red', Number(this.value))">
+                </div>
+
+                <div class="layer-readout">
+                  <span class="tag-solid tag-black" id="steps-tag-red">2 slagen</span>
+                  <span id="freq-az-red">277.2 Hz · 180°</span>
+                </div>
+              </div>
+            </article>
+          
+            <article class="layer-card" id="card-yellow">
+              <div class="layer-band band-yellow" aria-hidden="true"></div>
+              <div class="layer-body">
+                <div class="layer-top">
+                  <div class="layer-identity">
+                    <span class="shape-badge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 21,20 3,20" fill="#ffcc00" stroke="#1a1a1a" stroke-width="2.5"></polygon></svg></span>
+                    <div>
+                      <h3 class="layer-name">Geel</h3>
+                      <p class="layer-role">Driehoek · Scherp &amp; Helder</p>
+                    </div>
+                  </div>
+                  <div class="layer-actions">
+                    <button type="button" class="btn btn-sm" onclick="previewLayer('yellow')" title="Hoor deze kleurklank">Hoor</button>
+                    <button type="button" class="btn btn-sm " onclick="toggleSolo('yellow')" aria-pressed="false">Solo</button>
+                    <button type="button" class="btn btn-sm preset-btn is-active" onclick="toggleEnabled('yellow')" aria-pressed="true">Aan</button>
+                  </div>
+                </div>
+
+                <div class="layer-controls">
+                  <div class="field-group">
+                    <label class="field-label" for="rhythm-yellow">Ritmische laag</label>
+                    <select id="rhythm-yellow" class="select-box" onchange="updateLayerField('yellow', 'rhythmId', this.value)">
+                      <option value="1">1 — Ankerpuls</option><option value="2">2 — Binaire puls (1-2)</option><option value="3" selected="selected">3 — Triool / 3:2 tegenritme</option><option value="4">4 — Vierkwarts-verdeling</option><option value="5">5 — Kwintool / 5:4 tegenritme</option><option value="6">6 — Sextool (6:4)</option><option value="7">7 — Septool (7 stappen)</option><option value="11">11 — Elf-delig patroon</option><option value="5_32">5/4 (3 + 2) — Take Five</option><option value="5_23">5/4 (2 + 3) — Omgekeerd</option><option value="7_223">7/4 (2 + 2 + 3) — Oneven</option><option value="7_43">7/4 (4 + 3) — Sting / Colaiuta</option><option value="11_443">11/8 (4 + 4 + 3) — Aretha</option><option value="swing">Swing 2:1 (Triolen-feel)</option><option value="trochee">Trochee (DUM-da × 5)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="timbre-yellow">Klankkleur</label>
+                    <select id="timbre-yellow" class="select-box" onchange="updateLayerField('yellow', 'timbre', this.value)">
+                      <option value="sine">Sinustoon (Wehinger / helder)</option><option value="tama">Talkin Drum / Djembé (tama)</option><option value="mbira" selected="selected">Mbira Duimpiano (metaaltong)</option><option value="pedal">Pedaaltoon / Spectrum (liggend)</option><option value="noise">Gefilterde Windruis (Beaufort)</option><option value="bell">Eclips-Bel / Corona (FM)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="pitch-yellow">Toon &amp; Harmonie</label>
+                    <select id="pitch-yellow" class="select-box" onchange="updateLayerField('yellow', 'pitchId', this.value)">
+                      <option value="fsharp3">F#3 — Leidtoon (185,0 Hz)</option><option value="g3">G3 — Grondtoon g°7 (196,0 Hz)</option><option value="bes3" selected="selected">Bes3 — Kleine terts (233,1 Hz)</option><option value="des4">Des4 — Verminderde kwint (277,2 Hz)</option><option value="e4">E4 — Verminderd septiem (329,6 Hz)</option><option value="fsharp4">F#4 — Zuiderkern (370,0 Hz)</option><option value="quarter">Roze stip — Kwarttoon (+50¢, 190,4 Hz)</option><option value="north92">Noord — Diepe bas (92,5 Hz)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="azimuth-yellow">Kompasrichting (Azimut)</label>
+                    <select id="azimuth-yellow" class="select-box" onchange="updateLayerField('yellow', 'azimuth', Number(this.value))">
+                      <option value="0">Noord (0° · Centrum)</option><option value="45">Noordoost (+45° · Rechtsvoor)</option><option value="90" selected="selected">Oost (+90° · Rechts)</option><option value="135">Zuidoost (+135° · Rechtsachter)</option><option value="180">Zuid (180° · Kern)</option><option value="225">Zuidwest (-135° · Linksachter)</option><option value="270">West (-90° · Links)</option><option value="315">Noordwest (-45° · Linksvoor)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="vol-yellow">Laagvolume (82%)</label>
+                  <input type="range" id="vol-yellow" min="0.1" max="1" step="0.05" value="0.8" oninput="updateLayerVolume('yellow', Number(this.value))">
+                </div>
+
+                <div class="layer-readout">
+                  <span class="tag-solid tag-yellow" id="steps-tag-yellow">3 slagen</span>
+                  <span id="freq-az-yellow">233.1 Hz · 90°</span>
+                </div>
+              </div>
+            </article>
+          
+            <article class="layer-card" id="card-green">
+              <div class="layer-band band-green" aria-hidden="true"></div>
+              <div class="layer-body">
+                <div class="layer-top">
+                  <div class="layer-identity">
+                    <span class="shape-badge"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 22,12 12,22 2,12" fill="#146c3a" stroke="#1a1a1a" stroke-width="2.5"></polygon></svg></span>
+                    <div>
+                      <h3 class="layer-name">Groen</h3>
+                      <p class="layer-role">Ruit · Harmonische Basis &amp; Anker</p>
+                    </div>
+                  </div>
+                  <div class="layer-actions">
+                    <button type="button" class="btn btn-sm" onclick="previewLayer('green')" title="Hoor deze kleurklank">Hoor</button>
+                    <button type="button" class="btn btn-sm " onclick="toggleSolo('green')" aria-pressed="false">Solo</button>
+                    <button type="button" class="btn btn-sm preset-btn is-active" onclick="toggleEnabled('green')" aria-pressed="true">Aan</button>
+                  </div>
+                </div>
+
+                <div class="layer-controls">
+                  <div class="field-group">
+                    <label class="field-label" for="rhythm-green">Ritmische laag</label>
+                    <select id="rhythm-green" class="select-box" onchange="updateLayerField('green', 'rhythmId', this.value)">
+                      <option value="1" selected="selected">1 — Ankerpuls</option><option value="2">2 — Binaire puls (1-2)</option><option value="3">3 — Triool / 3:2 tegenritme</option><option value="4">4 — Vierkwarts-verdeling</option><option value="5">5 — Kwintool / 5:4 tegenritme</option><option value="6">6 — Sextool (6:4)</option><option value="7">7 — Septool (7 stappen)</option><option value="11">11 — Elf-delig patroon</option><option value="5_32">5/4 (3 + 2) — Take Five</option><option value="5_23">5/4 (2 + 3) — Omgekeerd</option><option value="7_223">7/4 (2 + 2 + 3) — Oneven</option><option value="7_43">7/4 (4 + 3) — Sting / Colaiuta</option><option value="11_443">11/8 (4 + 4 + 3) — Aretha</option><option value="swing">Swing 2:1 (Triolen-feel)</option><option value="trochee">Trochee (DUM-da × 5)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="timbre-green">Klankkleur</label>
+                    <select id="timbre-green" class="select-box" onchange="updateLayerField('green', 'timbre', this.value)">
+                      <option value="sine" selected="selected">Sinustoon (Wehinger / helder)</option><option value="tama">Talkin Drum / Djembé (tama)</option><option value="mbira">Mbira Duimpiano (metaaltong)</option><option value="pedal">Pedaaltoon / Spectrum (liggend)</option><option value="noise">Gefilterde Windruis (Beaufort)</option><option value="bell">Eclips-Bel / Corona (FM)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="pitch-green">Toon &amp; Harmonie</label>
+                    <select id="pitch-green" class="select-box" onchange="updateLayerField('green', 'pitchId', this.value)">
+                      <option value="fsharp3" selected="selected">F#3 — Leidtoon (185,0 Hz)</option><option value="g3">G3 — Grondtoon g°7 (196,0 Hz)</option><option value="bes3">Bes3 — Kleine terts (233,1 Hz)</option><option value="des4">Des4 — Verminderde kwint (277,2 Hz)</option><option value="e4">E4 — Verminderd septiem (329,6 Hz)</option><option value="fsharp4">F#4 — Zuiderkern (370,0 Hz)</option><option value="quarter">Roze stip — Kwarttoon (+50¢, 190,4 Hz)</option><option value="north92">Noord — Diepe bas (92,5 Hz)</option>
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="azimuth-green">Kompasrichting (Azimut)</label>
+                    <select id="azimuth-green" class="select-box" onchange="updateLayerField('green', 'azimuth', Number(this.value))">
+                      <option value="0" selected="selected">Noord (0° · Centrum)</option><option value="45">Noordoost (+45° · Rechtsvoor)</option><option value="90">Oost (+90° · Rechts)</option><option value="135">Zuidoost (+135° · Rechtsachter)</option><option value="180">Zuid (180° · Kern)</option><option value="225">Zuidwest (-135° · Linksachter)</option><option value="270">West (-90° · Links)</option><option value="315">Noordwest (-45° · Linksvoor)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="vol-green">Laagvolume (78%)</label>
+                  <input type="range" id="vol-green" min="0.1" max="1" step="0.05" value="0.8" oninput="updateLayerVolume('green', Number(this.value))">
+                </div>
+
+                <div class="layer-readout">
+                  <span class="tag-solid tag-green" id="steps-tag-green">1 slagen</span>
+                  <span id="freq-az-green">185.0 Hz · 0°</span>
+                </div>
+              </div>
+            </article>
+          </div>
+    </section>
+
+    <div class="divider" role="separator"></div>
+
+    <!-- NOTEBOOK THEORY & GROUNDING -->
+    <section class="section-open accent-blue" aria-label="Achtergrond uit het notebook">
+      <div class="section-header-row">
+        <div>
+          <span class="kicker">Notebook-principes</span>
+          <h2 class="section-heading">Van kleur en windrichting naar polyritmische structuur</h2>
+        </div>
+      </div>
+
+      <div class="theory-grid">
+        <article class="theory-card featured-yellow">
+          <h3>Polyritmiek, Polymetriek &amp; Oneven Maat</h3>
+          <p>
+            In West-Afrikaanse muziek en jazz ontstaan ritmische lagen door gelijktijdige onderverdelingen of verschuivende lengtes:
+          </p>
+          <ul>
+            <li><strong>Tegenritme (3:2, 4:3, 5:4):</strong> Meerdere verdelingen binnen <strong>dezelfde tijdspanne</strong>. Bij 3 tegen 2 (<strong>„geef de verdomde boter door”</strong>) synchroniseert het geheel na 6 stippen; bij 4 tegen 3 na 12; bij 5 tegen 3 na 15.</li>
+            <li><strong>Polymetriek (5 · 7 · 11):</strong> Gelijke stap-puls met ongelijke patroonlengtes. Accenten schuiven langs elkaar heen en vallen slechts zelden samen.</li>
+            <li><strong>Oneven maatsoorten:</strong> 5/4 klinkt als <strong>3+2</strong> (<strong>Take Five</strong>) of 2+3; 7/4 als 2+2+3 of 4+3; 11/8 als 4+4+3.</li>
+          </ul>
+        </article>
+
+        <article class="theory-card">
+          <h3>Kandinsky, SUM &amp; Kleur-klank</h3>
+          <p>
+            Het zwarte raster uit <strong>Door de wereld gaat een woord</strong> en <strong>Ruimte Naar Klank</strong> stapelt Groen, Geel, Rood en Blauw als een verminderd septiemakkoord (<strong>g°7: G–Bes–Des–E</strong>) boven grond- en leidtoon <strong>F#3 (185,0 Hz)</strong>.
+          </p>
+          <table class="mapping-table">
+            <thead>
+              <tr>
+                <th>Kleur &amp; Vorm</th>
+                <th>Klankfamilie</th>
+                <th>Harmonie</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Geel</strong> · Driehoek</td>
+                <td>Sinus / Bel / Hoge puls</td>
+                <td>Bes3 (233,1 Hz) / 370 Hz</td>
+              </tr>
+              <tr>
+                <td><strong>Rood</strong> · Vierkant</td>
+                <td>Ruisvector / Tama-drum</td>
+                <td>Des4 (277,2 Hz) / Leespad</td>
+              </tr>
+              <tr>
+                <td><strong>Blauw</strong> · Cirkel</td>
+                <td>Pedaaltoon / Diepe cirkel</td>
+                <td>E4 (329,6 Hz) / 92,5 Hz</td>
+              </tr>
+              <tr>
+                <td><strong>Groen</strong> · Basis</td>
+                <td>Harmonisch spectrum</td>
+                <td>G3 (196 Hz) / F#3 (185 Hz)</td>
+              </tr>
+            </tbody>
+          </table>
+        </article>
+
+        <article class="theory-card">
+          <h3>Kompas, Cardioïde &amp; Eclips 12:03</h3>
+          <p>
+            Volgens <strong>Sonic Weather</strong> en <strong>Beaufort Scale</strong> scheiden windrichtingen (azimut in graden) gelijktijdige klanklagen in het stereoveld zodat ze elkaar minder maskeren. De centrale vorm volgt de cardioïde uit het notebook:
+          </p>
+          <p class="formula-line">
+            r(α) = r<sub>max</sub> · |cos(α / k)|<sup>p</sup>
+          </p>
+          <p>
+            In <strong>Eclips-modus (12:03)</strong> zakt de heldere tweede harmonische (740 Hz) met <strong>17,4 dB</strong> weg terwijl de breedbandige ruisvloer tussen 1,2 en 1,4 kHz aanzwelt — een hoorbare schaduw over het kleurenakkoord.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="source-footer">
+      <span>Gebaseerd op notebookbronnen: <strong>Ruimte Naar Klank</strong>, <strong>Door de wereld gaat een woord</strong>, <strong>Nooit meer — de raaf in de partituur</strong>, <strong>SUM (CMMR 2012)</strong>, <strong>Sonic Weather</strong>, <strong>Beaufort Scale</strong>, en bronnen over Afrikaanse polyritmiek &amp; oneven maatsoorten.</span>
+      <span>Klik op het kleurenraster om een knooppunt te horen · [Spatie] Afspelen/Stoppen</span>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ---------- TOKEN & COLOR HELPERS ---------- */
+      function getCssToken(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      }
+
+      /* ---------- HARMONY & TIMBRE DEFINITIONS ---------- */
+      const HARMONY_SYSTEMS = {
+        dim7: {
+          label: `g°7 Akkoord + F#3 Leidtoon`,
+          pitches: [
+            { id: `fsharp3`, label: `F#3 — Leidtoon (185,0 Hz)`, freq: 185.0 },
+            { id: `g3`, label: `G3 — Grondtoon g°7 (196,0 Hz)`, freq: 196.0 },
+            { id: `bes3`, label: `Bes3 — Kleine terts (233,1 Hz)`, freq: 233.08 },
+            { id: `des4`, label: `Des4 — Verminderde kwint (277,2 Hz)`, freq: 277.18 },
+            { id: `e4`, label: `E4 — Verminderd septiem (329,6 Hz)`, freq: 329.63 },
+            { id: `fsharp4`, label: `F#4 — Zuiderkern (370,0 Hz)`, freq: 370.0 },
+            { id: `quarter`, label: `Roze stip — Kwarttoon (+50¢, 190,4 Hz)`, freq: 190.42 },
+            { id: `north92`, label: `Noord — Diepe bas (92,5 Hz)`, freq: 92.5 }
+          ]
+        },
+        ruimte: {
+          label: `Ruimte Naar Klank (92,5 / 185 / 370 Hz)`,
+          pitches: [
+            { id: `north92`, label: `Noord — Diepe bas (92,5 Hz)`, freq: 92.5 },
+            { id: `center185`, label: `Centrum — Grondtoon (185,0 Hz)`, freq: 185.0 },
+            { id: `east207`, label: `Oost — Stijgend motief (207,7 Hz)`, freq: 207.65 },
+            { id: `south370`, label: `Zuid — Heldere kern (370,0 Hz)`, freq: 370.0 },
+            { id: `west293`, label: `West — Wind-resonantie (293,7 Hz)`, freq: 293.66 },
+            { id: `corona554`, label: `Corona — Zwevend (554,4 Hz)`, freq: 554.37 },
+            { id: `eclipse740`, label: `2e Harmonische (740,0 Hz)`, freq: 740.0 }
+          ]
+        },
+        ebminor: {
+          label: `Es-mineur Blues / Mbira (Take Five)`,
+          pitches: [
+            { id: `eb3`, label: `Es3 — Grondtoon (155,6 Hz)`, freq: 155.56 },
+            { id: `gb3`, label: `Ges3 — Kleine terts (185,0 Hz)`, freq: 185.0 },
+            { id: `ab3`, label: `As3 — Reine kwart (207,7 Hz)`, freq: 207.65 },
+            { id: `a3`, label: `A3 — Blue note (220,0 Hz)`, freq: 220.0 },
+            { id: `bb3`, label: `Bes3 — Reine kwint (233,1 Hz)`, freq: 233.08 },
+            { id: `db4`, label: `Des4 — Klein septiem (277,2 Hz)`, freq: 277.18 },
+            { id: `eb4`, label: `Es4 — Octaaf (311,1 Hz)`, freq: 311.13 }
+          ]
+        }
+      };
+
+      const RHYTHM_OPTIONS = [
+        { id: `1`, label: `1 — Ankerpuls`, steps: 1, positions: [0], accents: [1.0] },
+        { id: `2`, label: `2 — Binaire puls (1-2)`, steps: 2, positions: [0, 0.5], accents: [1.0, 0.7] },
+        { id: `3`, label: `3 — Triool / 3:2 tegenritme`, steps: 3, positions: [0, 1 / 3, 2 / 3], accents: [1.0, 0.65, 0.65] },
+        { id: `4`, label: `4 — Vierkwarts-verdeling`, steps: 4, positions: [0, 0.25, 0.5, 0.75], accents: [1.0, 0.55, 0.8, 0.55] },
+        { id: `5`, label: `5 — Kwintool / 5:4 tegenritme`, steps: 5, positions: [0, 0.2, 0.4, 0.6, 0.8], accents: [1.0, 0.6, 0.6, 0.6, 0.6] },
+        { id: `6`, label: `6 — Sextool (6:4)`, steps: 6, positions: [0, 1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6], accents: [1.0, 0.5, 0.6, 0.8, 0.5, 0.6] },
+        { id: `7`, label: `7 — Septool (7 stappen)`, steps: 7, positions: [0, 1 / 7, 2 / 7, 3 / 7, 4 / 7, 5 / 7, 6 / 7], accents: [1.0, 0.55, 0.6, 0.55, 0.75, 0.55, 0.6] },
+        { id: `11`, label: `11 — Elf-delig patroon`, steps: 11, positions: [0, 1 / 11, 2 / 11, 3 / 11, 4 / 11, 5 / 11, 6 / 11, 7 / 11, 8 / 11, 9 / 11, 10 / 11], accents: [1.0, 0.5, 0.5, 0.5, 0.8, 0.5, 0.5, 0.5, 0.8, 0.5, 0.5] },
+        { id: `5_32`, label: `5/4 (3 + 2) — Take Five`, steps: 5, positions: [0, 0.2, 0.4, 0.6, 0.8], accents: [1.0, 0.45, 0.45, 0.9, 0.45] },
+        { id: `5_23`, label: `5/4 (2 + 3) — Omgekeerd`, steps: 5, positions: [0, 0.2, 0.4, 0.6, 0.8], accents: [1.0, 0.45, 0.9, 0.45, 0.45] },
+        { id: `7_223`, label: `7/4 (2 + 2 + 3) — Oneven`, steps: 7, positions: [0, 1 / 7, 2 / 7, 3 / 7, 4 / 7, 5 / 7, 6 / 7], accents: [1.0, 0.4, 0.85, 0.4, 0.85, 0.4, 0.4] },
+        { id: `7_43`, label: `7/4 (4 + 3) — Sting / Colaiuta`, steps: 7, positions: [0, 1 / 7, 2 / 7, 3 / 7, 4 / 7, 5 / 7, 6 / 7], accents: [1.0, 0.45, 0.6, 0.45, 0.9, 0.45, 0.45] },
+        { id: `11_443`, label: `11/8 (4 + 4 + 3) — Aretha`, steps: 11, positions: [0, 1 / 11, 2 / 11, 3 / 11, 4 / 11, 5 / 11, 6 / 11, 7 / 11, 8 / 11, 9 / 11, 10 / 11], accents: [1.0, 0.4, 0.5, 0.4, 0.85, 0.4, 0.5, 0.4, 0.85, 0.4, 0.4] },
+        { id: `swing`, label: `Swing 2:1 (Triolen-feel)`, steps: 8, positions: [0, 1 / 6, 0.25, 0.25 + 1 / 6, 0.5, 0.5 + 1 / 6, 0.75, 0.75 + 1 / 6], accents: [1.0, 0.65, 0.85, 0.65, 0.95, 0.65, 0.85, 0.65] },
+        { id: `trochee`, label: `Trochee (DUM-da × 5)`, steps: 10, positions: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], accents: [1.0, 0.35, 0.9, 0.35, 0.9, 0.35, 0.9, 0.35, 0.9, 0.35] }
+      ];
+
+      const TIMBRE_OPTIONS = [
+        { id: `sine`, label: `Sinustoon (Wehinger / helder)` },
+        { id: `tama`, label: `Talkin Drum / Djembé (tama)` },
+        { id: `mbira`, label: `Mbira Duimpiano (metaaltong)` },
+        { id: `pedal`, label: `Pedaaltoon / Spectrum (liggend)` },
+        { id: `noise`, label: `Gefilterde Windruis (Beaufort)` },
+        { id: `bell`, label: `Eclips-Bel / Corona (FM)` }
+      ];
+
+      const COMPASS_OPTIONS = [
+        { id: `0`, label: `Noord (0° · Centrum)`, angle: 0 },
+        { id: `45`, label: `Noordoost (+45° · Rechtsvoor)`, angle: 45 },
+        { id: `90`, label: `Oost (+90° · Rechts)`, angle: 90 },
+        { id: `135`, label: `Zuidoost (+135° · Rechtsachter)`, angle: 135 },
+        { id: `180`, label: `Zuid (180° · Kern)`, angle: 180 },
+        { id: `225`, label: `Zuidwest (-135° · Linksachter)`, angle: 225 },
+        { id: `270`, label: `West (-90° · Links)`, angle: 270 },
+        { id: `315`, label: `Noordwest (-45° · Linksvoor)`, angle: 315 }
+      ];
+
+      const LAYER_META = [
+        {
+          id: `blue`,
+          name: `Blauw`,
+          shape: `circle`,
+          role: `Cirkel · Diep & Pedaaltoon (bovenste rastervak)`,
+          bandClass: `band-blue`,
+          tagClass: `tag-blue`,
+          swatchClass: `swatch-blue`,
+          tokenVar: `--tertiary`
+        },
+        {
+          id: `red`,
+          name: `Rood`,
+          shape: `square`,
+          role: `Vierkant · Stuwend & Leesvector`,
+          bandClass: `band-red`,
+          tagClass: `tag-black`,
+          swatchClass: `swatch-red`,
+          tokenVar: `--secondary`
+        },
+        {
+          id: `yellow`,
+          name: `Geel`,
+          shape: `triangle`,
+          role: `Driehoek · Scherp & Helder`,
+          bandClass: `band-yellow`,
+          tagClass: `tag-yellow`,
+          swatchClass: `swatch-yellow`,
+          tokenVar: `--primary-container`
+        },
+        {
+          id: `green`,
+          name: `Groen`,
+          shape: `diamond`,
+          role: `Ruit · Harmonische Basis & Anker`,
+          bandClass: `band-green`,
+          tagClass: `tag-green`,
+          swatchClass: `swatch-green`,
+          tokenVar: `--kandinsky-green`
+        }
+      ];
+
+      function buildDefaultState() {
+        return {
+          bpm: 84,
+          timingMode: `polyrhythm`,
+          harmonySystem: `dim7`,
+          eclipseActive: false,
+          activePreset: `hemiola32`,
+          layers: {
+            blue:   { enabled: true, solo: false, rhythmId: `4`, timbre: `pedal`, pitchId: `e4`, azimuth: 270, volume: 0.72 },
+            red:    { enabled: true, solo: false, rhythmId: `2`, timbre: `tama`, pitchId: `des4`, azimuth: 180, volume: 0.85 },
+            yellow: { enabled: true, solo: false, rhythmId: `3`, timbre: `mbira`, pitchId: `bes3`, azimuth: 90, volume: 0.82 },
+            green:  { enabled: true, solo: false, rhythmId: `1`, timbre: `sine`, pitchId: `fsharp3`, azimuth: 0, volume: 0.78 }
+          }
+        };
+      }
+
+      const PRESETS = {
+        hemiola32: {
+          bpm: 84,
+          timingMode: `polyrhythm`,
+          harmonySystem: `dim7`,
+          eclipseActive: false,
+          description: `3:2 Hemiola („geef de verdomde boter door”): Geel (3) tegen Rood (2), ondersteund door Blauw (4) en Groen anker (1).`,
+          layers: {
+            blue:   { enabled: true, solo: false, rhythmId: `4`, timbre: `pedal`, pitchId: `e4`, azimuth: 270, volume: 0.65 },
+            red:    { enabled: true, solo: false, rhythmId: `2`, timbre: `tama`, pitchId: `des4`, azimuth: 180, volume: 0.88 },
+            yellow: { enabled: true, solo: false, rhythmId: `3`, timbre: `mbira`, pitchId: `bes3`, azimuth: 90, volume: 0.85 },
+            green:  { enabled: true, solo: false, rhythmId: `1`, timbre: `sine`, pitchId: `g3`, azimuth: 0, volume: 0.8 }
+          }
+        },
+        vlecht435: {
+          bpm: 72,
+          timingMode: `polyrhythm`,
+          harmonySystem: `ebminor`,
+          eclipseActive: false,
+          description: `4:3 en 5:4 polyritmische vlecht: Blauw (5) tegen Geel (4) tegen Rood (3) met Groen (2) — een 60-stappig web dat op tel 1 sluit.`,
+          layers: {
+            blue:   { enabled: true, solo: false, rhythmId: `5`, timbre: `bell`, pitchId: `db4`, azimuth: 315, volume: 0.75 },
+            red:    { enabled: true, solo: false, rhythmId: `3`, timbre: `tama`, pitchId: `bb3`, azimuth: 135, volume: 0.82 },
+            yellow: { enabled: true, solo: false, rhythmId: `4`, timbre: `mbira`, pitchId: `gb3`, azimuth: 45, volume: 0.85 },
+            green:  { enabled: true, solo: false, rhythmId: `2`, timbre: `pedal`, pitchId: `eb3`, azimuth: 0, volume: 0.78 }
+          }
+        },
+        takefive54: {
+          bpm: 96,
+          timingMode: `polyrhythm`,
+          harmonySystem: `ebminor`,
+          eclipseActive: false,
+          description: `Take Five (5/4 = 3 + 2) en Poe's trochee: Geel tekent 5/4 (3+2), Rood speelt de 10-voetige trochee, Blauw swingt en Groen ankert Es3.`,
+          layers: {
+            blue:   { enabled: true, solo: false, rhythmId: `swing`, timbre: `noise`, pitchId: `ab3`, azimuth: 270, volume: 0.58 },
+            red:    { enabled: true, solo: false, rhythmId: `trochee`, timbre: `tama`, pitchId: `bb3`, azimuth: 180, volume: 0.78 },
+            yellow: { enabled: true, solo: false, rhythmId: `5_32`, timbre: `mbira`, pitchId: `db4`, azimuth: 90, volume: 0.88 },
+            green:  { enabled: true, solo: false, rhythmId: `5_32`, timbre: `pedal`, pitchId: `eb3`, azimuth: 0, volume: 0.75 }
+          }
+        },
+        doorDeWereld: {
+          bpm: 64,
+          timingMode: `polyrhythm`,
+          harmonySystem: `ruimte`,
+          eclipseActive: true,
+          description: `Zonsverduistering 12:03 & Ruimte Naar Klank: Noord 92,5 Hz (4 pulsen), Oost arpeggio-puls, Zuid 370 Hz kern, West gefilterde windruis.`,
+          layers: {
+            blue:   { enabled: true, solo: false, rhythmId: `7_43`, timbre: `noise`, pitchId: `west293`, azimuth: 270, volume: 0.72 },
+            red:    { enabled: true, solo: false, rhythmId: `5`, timbre: `bell`, pitchId: `south370`, azimuth: 180, volume: 0.76 },
+            yellow: { enabled: true, solo: false, rhythmId: `3`, timbre: `sine`, pitchId: `east207`, azimuth: 90, volume: 0.82 },
+            green:  { enabled: true, solo: false, rhythmId: `4`, timbre: `pedal`, pitchId: `north92`, azimuth: 0, volume: 0.86 }
+          }
+        },
+        polymeter5711: {
+          bpm: 112,
+          timingMode: `polymeter`,
+          harmonySystem: `dim7`,
+          eclipseActive: false,
+          description: `Polymetriek (5 · 7 · 11): Gelijke stap-puls met cycluslengtes van 5, 7 en 11 stappen. De accenten schuiven voortdurend langs elkaar heen.`,
+          layers: {
+            blue:   { enabled: true, solo: false, rhythmId: `11`, timbre: `bell`, pitchId: `e4`, azimuth: 270, volume: 0.75 },
+            red:    { enabled: true, solo: false, rhythmId: `7`, timbre: `tama`, pitchId: `des4`, azimuth: 135, volume: 0.82 },
+            yellow: { enabled: true, solo: false, rhythmId: `5`, timbre: `mbira`, pitchId: `bes3`, azimuth: 45, volume: 0.86 },
+            green:  { enabled: true, solo: false, rhythmId: `4`, timbre: `pedal`, pitchId: `fsharp3`, azimuth: 0, volume: 0.76 }
+          }
+        }
+      };
+
+      /* ---------- APPLICATION STATE ---------- */
+      let appState = buildDefaultState();
+      let isPlaying = false;
+      let audioCtx = null;
+      let masterGain = null;
+      let masterCompressor = null;
+      let eclipseFilterNode = null;
+      let eclipseNoiseGain = null;
+      let eclipseNoiseNode = null;
+      let noiseBuffer = null;
+
+      let schedulerTimer = null;
+      let animFrameId = null;
+      let playStartTime = 0;
+      let cycleCount = 0;
+      let lastScheduledNormalized = -0.001;
+      let polymeterLastStep = -1;
+
+      /* Visual pulse tracking per layer */
+      const activeFlashes = {
+        blue: { intensity: 0, hitIdx: -1 },
+        red: { intensity: 0, hitIdx: -1 },
+        yellow: { intensity: 0, hitIdx: -1 },
+        green: { intensity: 0, hitIdx: -1 }
+      };
+      let coincidenceFlash = { intensity: 0, colors: [], label: `` };
+      let currentCompassAngle = 0;
+      let currentProgress = 0;
+
+      /* ---------- MATH & RHYTHM HELPERS ---------- */
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y) {
+          const t = y;
+          y = x % y;
+          x = t;
+        }
+        return x || 1;
+      }
+
+      function lcm(a, b) {
+        return Math.abs(a * b) / gcd(a, b);
+      }
+
+      function getRhythmDef(id) {
+        return RHYTHM_OPTIONS.find(r => r.id === id) || RHYTHM_OPTIONS[0];
+      }
+
+      function getPitchDef(harmonyId, pitchId) {
+        const sys = HARMONY_SYSTEMS[harmonyId] || HARMONY_SYSTEMS.dim7;
+        return sys.pitches.find(p => p.id === pitchId) || sys.pitches[0];
+      }
+
+      function isLayerAudible(layerId) {
+        const anySolo = LAYER_META.some(m => appState.layers[m.id].solo && appState.layers[m.id].enabled);
+        const l = appState.layers[layerId];
+        if (!l.enabled) return false;
+        if (anySolo && !l.solo) return false;
+        return true;
+      }
+
+      function computeCoincidences() {
+        const active = LAYER_META.filter(m => isLayerAudible(m.id));
+        if (active.length === 0) {
+          return { lcmVal: 1, nodes: [], ratioStr: `Geen` };
+        }
+
+        const counts = active.map(m => getRhythmDef(appState.layers[m.id].rhythmId).steps);
+        const ratioStr = counts.join(` : `);
+
+        if (appState.timingMode === `polymeter`) {
+          let totalLcm = counts.reduce((acc, c) => lcm(acc, c), 1);
+          return {
+            lcmVal: totalLcm,
+            nodes: [{ pos: 0, colors: active.map(m => m.id), stepLabel: `Stap 1 / ${totalLcm}` }],
+            ratioStr
+          };
+        }
+
+        let matrixLcm = counts.reduce((acc, c) => lcm(acc, c), 1);
+        if (matrixLcm > 120) matrixLcm = 60;
+
+        /* Group all exact or near-exact fractional positions across active layers */
+        const bucketMap = new Map();
+        active.forEach(m => {
+          const r = getRhythmDef(appState.layers[m.id].rhythmId);
+          r.positions.forEach((p, idx) => {
+            const key = Math.round(p * 1000) / 1000;
+            let matchedKey = null;
+            for (const existing of bucketMap.keys()) {
+              if (Math.abs(existing - key) < 0.008) {
+                matchedKey = existing;
+                break;
+              }
+            }
+            const useKey = matchedKey !== null ? matchedKey : key;
+            if (!bucketMap.has(useKey)) bucketMap.set(useKey, []);
+            bucketMap.get(useKey).push({ id: m.id, name: m.name, idx });
+          });
+        });
+
+        const nodes = [];
+        const sortedKeys = Array.from(bucketMap.keys()).sort((a, b) => a - b);
+        sortedKeys.forEach(k => {
+          const items = bucketMap.get(k);
+          if (items.length >= 2) {
+            const stepNum = Math.round(k * matrixLcm) + 1;
+            nodes.push({
+              pos: k,
+              colors: items.map(it => it.id),
+              stepLabel: `${stepNum}/${matrixLcm}`
+            });
+          }
+        });
+
+        return { lcmVal: matrixLcm, nodes, ratioStr };
+      }
+
+      /* ---------- WEB AUDIO ENGINE ---------- */
+      function initAudioIfNeeded() {
+        if (audioCtx) {
+          if (audioCtx.state === `suspended`) {
+            audioCtx.resume();
+          }
+          return;
+        }
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        audioCtx = new Ctx();
+
+        masterCompressor = audioCtx.createDynamicsCompressor();
+        masterCompressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        masterCompressor.knee.setValueAtTime(18, audioCtx.currentTime);
+        masterCompressor.ratio.setValueAtTime(4, audioCtx.currentTime);
+        masterCompressor.attack.setValueAtTime(0.004, audioCtx.currentTime);
+        masterCompressor.release.setValueAtTime(0.18, audioCtx.currentTime);
+
+        eclipseFilterNode = audioCtx.createBiquadFilter();
+        eclipseFilterNode.type = `lowpass`;
+        eclipseFilterNode.frequency.setValueAtTime(appState.eclipseActive ? 680 : 18000, audioCtx.currentTime);
+        eclipseFilterNode.Q.setValueAtTime(0.8, audioCtx.currentTime);
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
+
+        eclipseFilterNode.connect(masterCompressor);
+        masterCompressor.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+
+        /* Pre-generate 2 seconds of pink-tilted noise buffer */
+        const len = audioCtx.sampleRate * 2;
+        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < len; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + white * 0.099046;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.18;
+        }
+
+        /* Ambient eclipse 1.2-1.4 kHz broadband floor */
+        eclipseNoiseNode = audioCtx.createBufferSource();
+        eclipseNoiseNode.buffer = noiseBuffer;
+        eclipseNoiseNode.loop = true;
+        const eclipseBand = audioCtx.createBiquadFilter();
+        eclipseBand.type = `bandpass`;
+        eclipseBand.frequency.setValueAtTime(1300, audioCtx.currentTime);
+        eclipseBand.Q.setValueAtTime(1.6, audioCtx.currentTime);
+        eclipseNoiseGain = audioCtx.createGain();
+        eclipseNoiseGain.gain.setValueAtTime(appState.eclipseActive ? 0.045 : 0.0, audioCtx.currentTime);
+
+        eclipseNoiseNode.connect(eclipseBand);
+        eclipseBand.connect(eclipseNoiseGain);
+        eclipseNoiseGain.connect(masterGain);
+        eclipseNoiseNode.start();
+
+        const audioStat = document.getElementById(`audio-status`);
+        if (audioStat) audioStat.textContent = `Web Audio actief (${audioCtx.sampleRate} Hz)`;
+      }
+
+      function updateEclipseAudioParams() {
+        if (!audioCtx || !eclipseFilterNode || !eclipseNoiseGain) return;
+        const now = audioCtx.currentTime;
+        eclipseFilterNode.frequency.setTargetAtTime(appState.eclipseActive ? 680 : 18000, now, 0.25);
+        eclipseNoiseGain.gain.setTargetAtTime(appState.eclipseActive ? 0.045 : 0.0, now, 0.3);
+      }
+
+      function triggerVoice(layerId, time, accent) {
+        if (!audioCtx || !eclipseFilterNode) return;
+        const l = appState.layers[layerId];
+        if (!l) return;
+
+        const pitch = getPitchDef(appState.harmonySystem, l.pitchId);
+        const freq = pitch.freq;
+        const gainVal = Math.max(0.02, Math.min(0.65, l.volume * accent * 0.42));
+
+        /* Spatial azimuth panning: Oost (+90°) -> +1, West (-90° / 270°) -> -1 */
+        const panner = audioCtx.createStereoPanner();
+        const pan = Math.sin((l.azimuth * Math.PI) / 180);
+        panner.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), time);
+        panner.connect(eclipseFilterNode);
+
+        if (l.timbre === `sine`) {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(freq, time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(gainVal, time + 0.008);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.34);
+          osc.connect(g);
+          g.connect(panner);
+          osc.start(time);
+          osc.stop(time + 0.36);
+        } else if (l.timbre === `tama`) {
+          /* Talkin drum / djembe membrane bend */
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = `triangle`;
+          const baseF = Math.max(70, freq * 0.65);
+          osc.frequency.setValueAtTime(baseF * 1.65, time);
+          osc.frequency.exponentialRampToValueAtTime(baseF, time + 0.055);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(gainVal * 1.25, time + 0.004);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.24);
+          osc.connect(g);
+          g.connect(panner);
+          osc.start(time);
+          osc.stop(time + 0.26);
+        } else if (l.timbre === `mbira`) {
+          /* Metallic thumb piano tines */
+          const ratios = [1, 2.76, 5.4];
+          const amps = [1, 0.35, 0.14];
+          ratios.forEach((r, idx) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = idx === 0 ? `triangle` : `sine`;
+            osc.frequency.setValueAtTime(freq * r, time);
+            g.gain.setValueAtTime(0.0001, time);
+            g.gain.linearRampToValueAtTime(gainVal * amps[idx], time + 0.004);
+            g.gain.exponentialRampToValueAtTime(0.0001, time + (idx === 0 ? 0.38 : 0.15));
+            osc.connect(g);
+            g.connect(panner);
+            osc.start(time);
+            osc.stop(time + 0.4);
+          });
+        } else if (l.timbre === `pedal`) {
+          /* Sustained harmonic drone / pedal tone */
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const lp = audioCtx.createBiquadFilter();
+          const g = audioCtx.createGain();
+          osc1.type = `sawtooth`;
+          osc2.type = `triangle`;
+          osc1.frequency.setValueAtTime(freq, time);
+          osc2.frequency.setValueAtTime(freq * 0.5, time);
+          lp.type = `lowpass`;
+          lp.frequency.setValueAtTime(freq * 2.8, time);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(gainVal * 0.55, time + 0.045);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.65);
+          osc1.connect(lp);
+          osc2.connect(lp);
+          lp.connect(g);
+          g.connect(panner);
+          osc1.start(time);
+          osc2.start(time);
+          osc1.stop(time + 0.68);
+          osc2.stop(time + 0.68);
+        } else if (l.timbre === `noise`) {
+          /* Filtered wind / Beaufort burst */
+          if (!noiseBuffer) return;
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const bp = audioCtx.createBiquadFilter();
+          bp.type = `bandpass`;
+          bp.frequency.setValueAtTime(Math.min(4000, freq * 2.5), time);
+          bp.Q.setValueAtTime(3.2, time);
+          const g = audioCtx.createGain();
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(gainVal * 1.4, time + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.28);
+          src.connect(bp);
+          bp.connect(g);
+          g.connect(panner);
+          src.start(time, Math.random() * 0.8, 0.3);
+        } else if (l.timbre === `bell`) {
+          /* FM Eclipse Corona Bell */
+          const carrier = audioCtx.createOscillator();
+          const mod = audioCtx.createOscillator();
+          const modGain = audioCtx.createGain();
+          const g = audioCtx.createGain();
+          carrier.type = `sine`;
+          mod.type = `sine`;
+          carrier.frequency.setValueAtTime(freq * 1.5, time);
+          mod.frequency.setValueAtTime(freq * 1.5 * 2.41, time);
+          modGain.gain.setValueAtTime(freq * 1.2, time);
+          modGain.gain.exponentialRampToValueAtTime(1, time + 0.25);
+          g.gain.setValueAtTime(0.0001, time);
+          g.gain.linearRampToValueAtTime(gainVal * 0.85, time + 0.005);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.52);
+          mod.connect(modGain);
+          modGain.connect(carrier.frequency);
+          carrier.connect(g);
+          g.connect(panner);
+          carrier.start(time);
+          mod.start(time);
+          carrier.stop(time + 0.55);
+          mod.stop(time + 0.55);
+        }
+      }
+
+      /* ---------- SCHEDULER ---------- */
+      function getCycleDurationSec() {
+        /* 4 quarter-note beats per cycle at current BPM */
+        return (60 / appState.bpm) * 4;
+      }
+
+      function scheduleTick() {
+        if (!isPlaying || !audioCtx) return;
+        const lookaheadSec = 0.11;
+        const now = audioCtx.currentTime;
+
+        if (appState.timingMode === `polyrhythm`) {
+          const cycleDur = getCycleDurationSec();
+          const elapsed = now - playStartTime;
+          const currentCycle = Math.floor(elapsed / cycleDur);
+          const normNow = (elapsed % cycleDur) / cycleDur;
+          const normEnd = ((elapsed + lookaheadSec) % cycleDur) / cycleDur;
+
+          const activeIds = LAYER_META.map(m => m.id).filter(id => isLayerAudible(id));
+
+          /* Schedule any hit falling in (lastScheduledNormalized, normNow + lookahead] */
+          const checkWindow = (winStart, winEnd, cycIdx) => {
+            const hitsThisWindow = [];
+            activeIds.forEach(id => {
+              const r = getRhythmDef(appState.layers[id].rhythmId);
+              r.positions.forEach((pos, idx) => {
+                if (pos > winStart && pos <= winEnd) {
+                  const hitTime = playStartTime + (cycIdx + pos) * cycleDur;
+                  if (hitTime >= now - 0.02) {
+                    const accent = r.accents[idx] || 0.7;
+                    triggerVoice(id, Math.max(now, hitTime), accent);
+                    hitsThisWindow.push({ id, idx, pos });
+                    const delayMs = Math.max(0, (hitTime - now) * 1000);
+                    setTimeout(() => {
+                      if (!isPlaying) return;
+                      triggerVisualFlash(id, idx);
+                    }, delayMs);
+                  }
+                }
+              });
+            });
+
+            /* Detect multi-color coincidence in this tiny slice */
+            if (hitsThisWindow.length >= 2) {
+              const bucket = {};
+              hitsThisWindow.forEach(h => {
+                const k = Math.round(h.pos * 100);
+                if (!bucket[k]) bucket[k] = [];
+                bucket[k].push(h);
+              });
+              Object.values(bucket).forEach(group => {
+                if (group.length >= 2) {
+                  const hitTime = playStartTime + (cycIdx + group[0].pos) * cycleDur;
+                  const delayMs = Math.max(0, (hitTime - now) * 1000);
+                  setTimeout(() => {
+                    if (!isPlaying) return;
+                    triggerCoincidenceVisual(group.map(g => g.id));
+                  }, delayMs);
+                }
+              });
+            }
+          };
+
+          if (normEnd >= lastScheduledNormalized) {
+            checkWindow(lastScheduledNormalized, normEnd, currentCycle);
+          } else {
+            checkWindow(lastScheduledNormalized, 1.0001, currentCycle);
+            checkWindow(-0.0001, normEnd, currentCycle + 1);
+          }
+          lastScheduledNormalized = normEnd;
+        } else {
+          /* Polymeter: fixed step duration = eighth note at BPM */
+          const stepDur = (60 / appState.bpm) * 0.5;
+          const elapsed = now - playStartTime;
+          const maxStep = Math.floor((elapsed + lookaheadSec) / stepDur);
+
+          while (polymeterLastStep < maxStep) {
+            polymeterLastStep++;
+            const stepTime = playStartTime + polymeterLastStep * stepDur;
+            if (stepTime >= now - 0.02) {
+              const hittingColors = [];
+              LAYER_META.forEach(m => {
+                if (!isLayerAudible(m.id)) return;
+                const r = getRhythmDef(appState.layers[m.id].rhythmId);
+                const localIdx = polymeterLastStep % r.steps;
+                const accent = r.accents[localIdx] || 0.7;
+                triggerVoice(m.id, Math.max(now, stepTime), accent);
+                hittingColors.push({ id: m.id, idx: localIdx });
+              });
+              const delayMs = Math.max(0, (stepTime - now) * 1000);
+              setTimeout(() => {
+                if (!isPlaying) return;
+                hittingColors.forEach(h => triggerVisualFlash(h.id, h.idx));
+                /* Check if >=2 layers hit their own beat 1 (idx === 0) simultaneously */
+                const downbeats = hittingColors.filter(h => h.idx === 0);
+                if (downbeats.length >= 2) {
+                  triggerCoincidenceVisual(downbeats.map(d => d.id));
+                }
+              }, delayMs);
+            }
+          }
+        }
+      }
+
+      function triggerVisualFlash(layerId, hitIdx) {
+        activeFlashes[layerId].intensity = 1.0;
+        activeFlashes[layerId].hitIdx = hitIdx;
+        const card = document.getElementById(`card-${layerId}`);
+        if (card) {
+          card.classList.add(`is-pulsing`);
+          setTimeout(() => {
+            card.classList.remove(`is-pulsing`);
+          }, 110);
+        }
+      }
+
+      function triggerCoincidenceVisual(colorIds) {
+        const names = colorIds.map(id => {
+          const m = LAYER_META.find(x => x.id === id);
+          return m ? m.name : id;
+        });
+        coincidenceFlash = {
+          intensity: 1.0,
+          colors: colorIds,
+          label: `${names.join(` + `)} vallen samen!`
+        };
+        const el = document.getElementById(`live-coincidence`);
+        if (el) {
+          el.textContent = coincidenceFlash.label;
+          el.classList.add(`is-hit`);
+        }
+      }
+
+      /* ---------- CANVAS RENDERING ---------- */
+      function resizeCanvasToDisplaySize(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const targetW = Math.max(260, Math.floor(rect.width * dpr));
+        const targetH = Math.max(260, Math.floor(rect.height * dpr));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        }
+        return { w: canvas.width, h: canvas.height, dpr };
+      }
+
+      function drawShape(ctx, shape, x, y, size, fill, stroke, lineWidth) {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lineWidth;
+        ctx.beginPath();
+        if (shape === `circle`) {
+          ctx.arc(x, y, size, 0, Math.PI * 2);
+        } else if (shape === `square`) {
+          ctx.rect(x - size, y - size, size * 2, size * 2);
+        } else if (shape === `triangle`) {
+          const h = size * 1.15;
+          ctx.moveTo(x, y - h);
+          ctx.lineTo(x + h * 0.92, y + h * 0.72);
+          ctx.lineTo(x - h * 0.92, y + h * 0.72);
+          ctx.closePath();
+        } else {
+          /* diamond */
+          ctx.moveTo(x, y - size * 1.15);
+          ctx.lineTo(x + size * 1.15, y);
+          ctx.lineTo(x, y + size * 1.15);
+          ctx.lineTo(x - size * 1.15, y);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderCompassCanvas() {
+        const canvas = document.getElementById(`compass-canvas`);
+        if (!canvas) return;
+        const { w, h, dpr } = resizeCanvasToDisplaySize(canvas);
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) return;
+
+        const ink = getCssToken(`--on-surface`);
+        const paper = getCssToken(`--background`);
+        const gridCol = getCssToken(`--outline-variant`);
+        const redCol = getCssToken(`--secondary`);
+        const yellowCol = getCssToken(`--primary-container`);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = paper;
+        ctx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.41;
+
+        /* Compass crosshairs & cardinal labels */
+        ctx.strokeStyle = gridCol;
+        ctx.lineWidth = 1.5 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(cx - maxR * 1.12, cy);
+        ctx.lineTo(cx + maxR * 1.12, cy);
+        ctx.moveTo(cx, cy - maxR * 1.12);
+        ctx.lineTo(cx, cy + maxR * 1.12);
+        ctx.stroke();
+
+        ctx.fillStyle = ink;
+        ctx.font = `700 ${11 * dpr}px 'Space Grotesk', sans-serif`;
+        ctx.textAlign = `center`;
+        ctx.textBaseline = `middle`;
+        ctx.fillText(`N · 0° (BAS)`, cx, cy - maxR * 1.13);
+        ctx.fillText(`Z · 180° (KERN)`, cx, cy + maxR * 1.13);
+        ctx.textAlign = `left`;
+        ctx.fillText(`O`, cx + maxR * 1.09, cy);
+        ctx.textAlign = `right`;
+        ctx.fillText(`W`, cx - maxR * 1.09, cy);
+
+        /* Central Cardioid / Zwinkokkel: r(a) = rmax * |cos(a/k)|^p */
+        const cardBaseR = maxR * 0.24;
+        const pulseMod = 1 + 0.14 * Math.max(activeFlashes.green.intensity, activeFlashes.red.intensity);
+        ctx.save();
+        ctx.beginPath();
+        const stepsC = 140;
+        for (let i = 0; i <= stepsC; i++) {
+          const a = (i / stepsC) * Math.PI * 2;
+          const ripple = 1 + 0.08 * Math.cos(a * 8 + currentProgress * Math.PI * 2);
+          const r = cardBaseR * pulseMod * (0.45 + 0.55 * Math.pow(Math.abs(Math.cos(a / 2)), 1.6)) * ripple;
+          const px = cx + Math.sin(a) * r;
+          const py = cy - Math.cos(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fillStyle = appState.eclipseActive ? ink : yellowCol;
+        ctx.fill();
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.strokeStyle = ink;
+        ctx.stroke();
+        ctx.restore();
+
+        /* Concentric tracks for the 4 Kandinsky colors */
+        const ringRatios = { blue: 0.96, red: 0.77, yellow: 0.58, green: 0.39 };
+        LAYER_META.forEach(m => {
+          const l = appState.layers[m.id];
+          const ringR = maxR * ringRatios[m.id];
+          const col = getCssToken(m.tokenVar);
+          const audible = isLayerAudible(m.id);
+
+          /* Ring track */
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+          ctx.strokeStyle = audible ? ink : gridCol;
+          ctx.lineWidth = (audible ? 2 : 1) * dpr;
+          ctx.stroke();
+
+          /* Rhythm hit nodes */
+          const rDef = getRhythmDef(l.rhythmId);
+          const count = rDef.steps;
+          const positions = appState.timingMode === `polyrhythm`
+            ? rDef.positions
+            : Array.from({ length: count }, (_, idx) => idx / count);
+
+          positions.forEach((pos, idx) => {
+            const angle = pos * Math.PI * 2 - Math.PI / 2;
+            const nx = cx + Math.cos(angle) * ringR;
+            const ny = cy + Math.sin(angle) * ringR;
+            const isFlashing = activeFlashes[m.id].hitIdx === idx && activeFlashes[m.id].intensity > 0.15;
+            const baseSize = (idx === 0 ? 10 : 7.5) * dpr;
+            const size = isFlashing ? baseSize * (1 + 0.42 * activeFlashes[m.id].intensity) : baseSize;
+
+            drawShape(
+              ctx,
+              m.shape,
+              nx,
+              ny,
+              size,
+              audible ? col : gridCol,
+              ink,
+              (isFlashing ? 3 : 2) * dpr
+            );
+          });
+
+          /* Azimuth compass marker on outer edge */
+          if (audible) {
+            const azRad = (l.azimuth * Math.PI) / 180 - Math.PI / 2;
+            const mx = cx + Math.cos(azRad) * (ringR + 12 * dpr);
+            const my = cy + Math.sin(azRad) * (ringR + 12 * dpr);
+            ctx.beginPath();
+            ctx.arc(mx, my, 3.5 * dpr, 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.stroke();
+          }
+        });
+
+        /* Rotating Red Read-Vector (SUM path) */
+        const vecAngle = currentProgress * Math.PI * 2 - Math.PI / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(vecAngle) * (maxR * 1.04), cy + Math.sin(vecAngle) * (maxR * 1.04));
+        ctx.strokeStyle = redCol;
+        ctx.lineWidth = 3.5 * dpr;
+        ctx.stroke();
+
+        /* Vector tip arrowhead */
+        const tipX = cx + Math.cos(vecAngle) * (maxR * 1.04);
+        const tipY = cy + Math.sin(vecAngle) * (maxR * 1.04);
+        ctx.beginPath();
+        ctx.arc(tipX, tipY, 5 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = redCol;
+        ctx.fill();
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2 * dpr;
+        ctx.stroke();
+        ctx.restore();
+
+        /* Coincidence Flash Line */
+        if (coincidenceFlash.intensity > 0.08) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(vecAngle) * maxR, cy + Math.sin(vecAngle) * maxR);
+          ctx.strokeStyle = yellowCol;
+          ctx.lineWidth = 7 * dpr * coincidenceFlash.intensity;
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function renderMatrixCanvas() {
+        const canvas = document.getElementById(`matrix-canvas`);
+        if (!canvas) return;
+        const { w, h, dpr } = resizeCanvasToDisplaySize(canvas);
+        const ctx = canvas.getContext(`2d`);
+        if (!ctx) return;
+
+        const ink = getCssToken(`--on-surface`);
+        const paper = getCssToken(`--background`);
+        const gridCol = getCssToken(`--outline-variant`);
+        const redCol = getCssToken(`--secondary`);
+        const yellowCol = getCssToken(`--primary-container`);
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = paper;
+        ctx.fillRect(0, 0, w, h);
+
+        const padL = 78 * dpr;
+        const padR = 24 * dpr;
+        const padT = 32 * dpr;
+        const padB = 28 * dpr;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const rowH = plotH / 4;
+
+        const coincData = computeCoincidences();
+
+        /* Draw vertical coincidence beams first */
+        if (appState.timingMode === `polyrhythm`) {
+          coincData.nodes.forEach(node => {
+            const x = padL + node.pos * plotW;
+            ctx.fillStyle = yellowCol;
+            ctx.fillRect(x - 6 * dpr, padT - 10 * dpr, 12 * dpr, plotH + 16 * dpr);
+            ctx.strokeStyle = ink;
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.strokeRect(x - 6 * dpr, padT - 10 * dpr, 12 * dpr, plotH + 16 * dpr);
+          });
+        }
+
+        /* Draw 4 stacked horizontal bands: Blauw (top) -> Rood -> Geel -> Groen (bottom) */
+        LAYER_META.forEach((m, rowIdx) => {
+          const yCenter = padT + rowH * (rowIdx + 0.5);
+          const l = appState.layers[m.id];
+          const col = getCssToken(m.tokenVar);
+          const audible = isLayerAudible(m.id);
+
+          /* Row label */
+          ctx.fillStyle = ink;
+          ctx.font = `700 ${11 * dpr}px 'Space Grotesk', sans-serif`;
+          ctx.textAlign = `left`;
+          ctx.textBaseline = `middle`;
+          ctx.fillText(m.name.toUpperCase(), 12 * dpr, yCenter - 7 * dpr);
+          ctx.font = `600 ${10 * dpr}px 'Space Grotesk', sans-serif`;
+          ctx.fillStyle = getCssToken(`--on-surface-variant`);
+          const rDef = getRhythmDef(l.rhythmId);
+          ctx.fillText(`${rDef.steps} stp`, 12 * dpr, yCenter + 9 * dpr);
+
+          /* Baseline */
+          ctx.beginPath();
+          ctx.moveTo(padL, yCenter);
+          ctx.lineTo(padL + plotW, yCenter);
+          ctx.strokeStyle = gridCol;
+          ctx.lineWidth = 2 * dpr;
+          ctx.stroke();
+
+          /* Hit markers */
+          const positions = appState.timingMode === `polyrhythm`
+            ? rDef.positions
+            : Array.from({ length: rDef.steps }, (_, idx) => idx / rDef.steps);
+
+          positions.forEach((pos, idx) => {
+            const x = padL + pos * plotW;
+            const isFlashing = activeFlashes[m.id].hitIdx === idx && activeFlashes[m.id].intensity > 0.15;
+            const baseSize = (idx === 0 ? 10 : 7.5) * dpr;
+            const size = isFlashing ? baseSize * (1 + 0.35 * activeFlashes[m.id].intensity) : baseSize;
+
+            /* Accent stem */
+            const accent = rDef.accents[idx] || 0.6;
+            ctx.beginPath();
+            ctx.moveTo(x, yCenter);
+            ctx.lineTo(x, yCenter - accent * (rowH * 0.32));
+            ctx.strokeStyle = audible ? ink : gridCol;
+            ctx.lineWidth = 2 * dpr;
+            ctx.stroke();
+
+            drawShape(
+              ctx,
+              m.shape,
+              x,
+              yCenter,
+              size,
+              audible ? col : gridCol,
+              ink,
+              2 * dpr
+            );
+          });
+        });
+
+        /* Scan line across linear matrix */
+        if (appState.timingMode === `polyrhythm`) {
+          const scanX = padL + currentProgress * plotW;
+          ctx.beginPath();
+          ctx.moveTo(scanX, padT - 14 * dpr);
+          ctx.lineTo(scanX, padT + plotH + 10 * dpr);
+          ctx.strokeStyle = redCol;
+          ctx.lineWidth = 3 * dpr;
+          ctx.stroke();
+        }
+
+        /* Frame border */
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 2 * dpr;
+        ctx.strokeRect(padL, padT - 10 * dpr, plotW, plotH + 16 * dpr);
+      }
+
+      function animationLoop() {
+        if (isPlaying && audioCtx) {
+          const elapsed = audioCtx.currentTime - playStartTime;
+          if (appState.timingMode === `polyrhythm`) {
+            const cycleDur = getCycleDurationSec();
+            currentProgress = (elapsed % cycleDur) / cycleDur;
+          } else {
+            const stepDur = (60 / appState.bpm) * 0.5;
+            currentProgress = ((elapsed / (stepDur * 8)) % 1);
+          }
+          currentCompassAngle = Math.round(currentProgress * 360) % 360;
+        }
+
+        /* Decay flash intensities */
+        LAYER_META.forEach(m => {
+          activeFlashes[m.id].intensity *= 0.86;
+          if (activeFlashes[m.id].intensity < 0.02) activeFlashes[m.id].intensity = 0;
+        });
+        coincidenceFlash.intensity *= 0.88;
+        if (coincidenceFlash.intensity < 0.02) coincidenceFlash.intensity = 0;
+
+        renderCompassCanvas();
+        renderMatrixCanvas();
+
+        const compEl = document.getElementById(`compass-readout`);
+        if (compEl) {
+          const dirName = currentCompassAngle < 45 || currentCompassAngle >= 315 ? `Noord`
+            : currentCompassAngle < 135 ? `Oost`
+            : currentCompassAngle < 225 ? `Zuid` : `West`;
+          compEl.textContent = `Azimut: ${currentCompassAngle}° (${dirName})`;
+        }
+
+        const matEl = document.getElementById(`matrix-readout`);
+        if (matEl) {
+          matEl.textContent = appState.timingMode === `polyrhythm`
+            ? `Cyclus: ${Math.round(currentProgress * 100)}%`
+            : `Polymeter actief (stap: ${Math.max(0, polymeterLastStep + 1)})`;
+        }
+
+        if (isPlaying) {
+          animFrameId = requestAnimationFrame(animationLoop);
+        } else {
+          animFrameId = null;
+        }
+      }
+
+      /* ---------- UI RENDERING ---------- */
+      function getShapeSvg(shape, tokenVar) {
+        const fill = getCssToken(tokenVar);
+        const stroke = getCssToken(`--outline`);
+        if (shape === `circle`) {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+        }
+        if (shape === `square`) {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+        }
+        if (shape === `triangle`) {
+          return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,3 21,20 3,20" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+        }
+        return `<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2 22,12 12,22 2,12" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/></svg>`;
+      }
+
+      function renderLayerCards() {
+        const grid = document.getElementById(`layers-grid`);
+        if (!grid) return;
+        const pitches = (HARMONY_SYSTEMS[appState.harmonySystem] || HARMONY_SYSTEMS.dim7).pitches;
+
+        grid.innerHTML = LAYER_META.map(m => {
+          const l = appState.layers[m.id];
+          const pitchObj = getPitchDef(appState.harmonySystem, l.pitchId);
+          const rhythmObj = getRhythmDef(l.rhythmId);
+
+          const rhythmOpts = RHYTHM_OPTIONS.map(r =>
+            `<option value="${r.id}" ${l.rhythmId === r.id ? `selected` : ``}>${r.label}</option>`
+          ).join(``);
+
+          const timbreOpts = TIMBRE_OPTIONS.map(t =>
+            `<option value="${t.id}" ${l.timbre === t.id ? `selected` : ``}>${t.label}</option>`
+          ).join(``);
+
+          const pitchOpts = pitches.map(p =>
+            `<option value="${p.id}" ${pitchObj.id === p.id ? `selected` : ``}>${p.label}</option>`
+          ).join(``);
+
+          const compassOpts = COMPASS_OPTIONS.map(c =>
+            `<option value="${c.angle}" ${Number(l.azimuth) === c.angle ? `selected` : ``}>${c.label}</option>`
+          ).join(``);
+
+          return `
+            <article class="layer-card ${!l.enabled ? `is-muted` : ``}" id="card-${m.id}">
+              <div class="layer-band ${m.bandClass}" aria-hidden="true"></div>
+              <div class="layer-body">
+                <div class="layer-top">
+                  <div class="layer-identity">
+                    <span class="shape-badge">${getShapeSvg(m.shape, m.tokenVar)}</span>
+                    <div>
+                      <h3 class="layer-name">${m.name}</h3>
+                      <p class="layer-role">${m.role}</p>
+                    </div>
+                  </div>
+                  <div class="layer-actions">
+                    <button type="button" class="btn btn-sm" onclick="previewLayer('${m.id}')" title="Hoor deze kleurklank">Hoor</button>
+                    <button type="button" class="btn btn-sm ${l.solo ? `is-active btn-toggle` : ``}" onclick="toggleSolo('${m.id}')" aria-pressed="${l.solo}">Solo</button>
+                    <button type="button" class="btn btn-sm ${l.enabled ? `preset-btn is-active` : ``}" onclick="toggleEnabled('${m.id}')" aria-pressed="${l.enabled}">${l.enabled ? `Aan` : `Uit`}</button>
+                  </div>
+                </div>
+
+                <div class="layer-controls">
+                  <div class="field-group">
+                    <label class="field-label" for="rhythm-${m.id}">Ritmische laag</label>
+                    <select id="rhythm-${m.id}" class="select-box" onchange="updateLayerField('${m.id}', 'rhythmId', this.value)">
+                      ${rhythmOpts}
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="timbre-${m.id}">Klankkleur</label>
+                    <select id="timbre-${m.id}" class="select-box" onchange="updateLayerField('${m.id}', 'timbre', this.value)">
+                      ${timbreOpts}
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="pitch-${m.id}">Toon &amp; Harmonie</label>
+                    <select id="pitch-${m.id}" class="select-box" onchange="updateLayerField('${m.id}', 'pitchId', this.value)">
+                      ${pitchOpts}
+                    </select>
+                  </div>
+
+                  <div class="field-group">
+                    <label class="field-label" for="azimuth-${m.id}">Kompasrichting (Azimut)</label>
+                    <select id="azimuth-${m.id}" class="select-box" onchange="updateLayerField('${m.id}', 'azimuth', Number(this.value))">
+                      ${compassOpts}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="vol-${m.id}">Laagvolume (${Math.round(l.volume * 100)}%)</label>
+                  <input type="range" id="vol-${m.id}" min="0.1" max="1" step="0.05" value="${l.volume}" oninput="updateLayerVolume('${m.id}', Number(this.value))">
+                </div>
+
+                <div class="layer-readout">
+                  <span class="tag-solid ${m.tagClass}" id="steps-tag-${m.id}">${rhythmObj.steps} slagen</span>
+                  <span id="freq-az-${m.id}">${pitchObj.freq.toFixed(1)} Hz · ${l.azimuth}°</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join(``);
+      }
+
+      function updateSummaryHud() {
+        const coinc = computeCoincidences();
+        const ratioEl = document.getElementById(`hud-ratio`);
+        const modeEl = document.getElementById(`hud-mode-label`);
+        const lcmEl = document.getElementById(`hud-lcm`);
+        const coincEl = document.getElementById(`hud-coincidences`);
+        const chipsEl = document.getElementById(`coincidence-chips`);
+
+        if (ratioEl) ratioEl.textContent = coinc.ratioStr;
+        if (modeEl) {
+          modeEl.textContent = appState.timingMode === `polyrhythm`
+            ? `Polyritmiek (gelijke tijdspanne)`
+            : `Polymetriek (vaste puls, schuivend)`;
+        }
+        if (lcmEl) lcmEl.textContent = `${coinc.lcmVal} stp`;
+        if (coincEl) {
+          coincEl.textContent = appState.timingMode === `polyrhythm`
+            ? `${coinc.nodes.length} samenvalpunten per cyclus`
+            : `Volledig cyclus-herstel na ${coinc.lcmVal} stappen`;
+        }
+
+        if (chipsEl) {
+          if (coinc.nodes.length === 0) {
+            chipsEl.innerHTML = `<span class="coincidence-pill">Geen gedeelde knopen gevonden</span>`;
+          } else {
+            chipsEl.innerHTML = coinc.nodes.slice(0, 8).map(n => {
+              const swatches = n.colors.map(cId => {
+                const meta = LAYER_META.find(m => m.id === cId);
+                return meta ? `<span class="color-swatch ${meta.swatchClass}" title="${meta.name}"></span>` : ``;
+              }).join(``);
+              return `<span class="coincidence-pill">${swatches}<span>${n.stepLabel}</span></span>`;
+            }).join(``);
+          }
+        }
+      }
+
+      function syncGlobalControls() {
+        const sTempo = document.getElementById(`slider-tempo`);
+        const nTempo = document.getElementById(`input-tempo`);
+        const selMode = document.getElementById(`select-timing-mode`);
+        const selHarm = document.getElementById(`select-harmony`);
+        const btnEc = document.getElementById(`btn-eclipse`);
+
+        if (sTempo) sTempo.value = appState.bpm;
+        if (nTempo) nTempo.value = appState.bpm;
+        if (selMode) selMode.value = appState.timingMode;
+        if (selHarm) selHarm.value = appState.harmonySystem;
+        if (btnEc) {
+          btnEc.classList.toggle(`is-active`, appState.eclipseActive);
+          btnEc.setAttribute(`aria-pressed`, String(appState.eclipseActive));
+          btnEc.innerHTML = `<span>Eclips-filter: ${appState.eclipseActive ? `Aan (-17,4 dB)` : `Uit`}</span>`;
+        }
+
+        /* Preset active state */
+        const mapBtn = {
+          hemiola32: `preset-32`,
+          vlecht435: `preset-435`,
+          takefive54: `preset-54`,
+          doorDeWereld: `preset-eclips`,
+          polymeter5711: `preset-polymeter`
+        };
+        Object.values(mapBtn).forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.remove(`is-active`);
+        });
+        if (appState.activePreset && mapBtn[appState.activePreset]) {
+          const activeEl = document.getElementById(mapBtn[appState.activePreset]);
+          if (activeEl) activeEl.classList.add(`is-active`);
+        }
+      }
+
+      /* ---------- STATE PERSISTENCE ---------- */
+      async function saveAppState() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          try {
+            await window.notebookAppApi.setAppState(appState);
+          } catch (_) {
+            /* Graceful fallback */
+          }
+        }
+      }
+
+      /* ---------- PUBLIC INTERACTION HANDLERS (HOISTED FUNCTIONS) ---------- */
+      function togglePlay() {
+        const btn = document.getElementById(`btn-play`);
+        const tag = document.getElementById(`status-tag`);
+        const txt = document.getElementById(`status-text`);
+
+        if (!isPlaying) {
+          initAudioIfNeeded();
+          isPlaying = true;
+          playStartTime = audioCtx ? audioCtx.currentTime : 0;
+          lastScheduledNormalized = -0.001;
+          polymeterLastStep = -1;
+          cycleCount = 0;
+
+          if (schedulerTimer) clearInterval(schedulerTimer);
+          schedulerTimer = setInterval(scheduleTick, 25);
+          scheduleTick();
+
+          if (animFrameId) cancelAnimationFrame(animFrameId);
+          animFrameId = requestAnimationFrame(animationLoop);
+
+          if (btn) {
+            btn.classList.add(`is-playing`);
+            btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg><span>Stoppen</span>`;
+          }
+          if (tag) tag.textContent = `Speelt`;
+          if (txt) txt.textContent = `Kijk hoe de rode leesvector de kleur-nodes raakt en luister naar de ruimtelijke kompas-scheiding.`;
+        } else {
+          isPlaying = false;
+          if (schedulerTimer) {
+            clearInterval(schedulerTimer);
+            schedulerTimer = null;
+          }
+          if (animFrameId) {
+            cancelAnimationFrame(animFrameId);
+            animFrameId = null;
+          }
+          currentProgress = 0;
+          renderCompassCanvas();
+          renderMatrixCanvas();
+
+          if (btn) {
+            btn.classList.remove(`is-playing`);
+            btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg><span>Afspelen</span>`;
+          }
+          if (tag) tag.textContent = `Gepauzeerd`;
+        }
+      }
+
+      function syncTempoFromSlider(val) {
+        const clamped = Math.max(40, Math.min(160, Number(val) || 84));
+        appState.bpm = clamped;
+        const numEl = document.getElementById(`input-tempo`);
+        if (numEl) numEl.value = clamped;
+        saveAppState();
+      }
+
+      function syncTempoFromNumber(val) {
+        const clamped = Math.max(40, Math.min(160, Number(val) || 84));
+        appState.bpm = clamped;
+        const sliderEl = document.getElementById(`slider-tempo`);
+        if (sliderEl) sliderEl.value = clamped;
+        saveAppState();
+      }
+
+      function setTimingMode(mode) {
+        appState.timingMode = mode === `polymeter` ? `polymeter` : `polyrhythm`;
+        appState.activePreset = null;
+        if (isPlaying && audioCtx) {
+          playStartTime = audioCtx.currentTime;
+          lastScheduledNormalized = -0.001;
+          polymeterLastStep = -1;
+        }
+        syncGlobalControls();
+        updateSummaryHud();
+        renderCompassCanvas();
+        renderMatrixCanvas();
+        saveAppState();
+      }
+
+      function setHarmonySystem(harmonyId) {
+        if (!HARMONY_SYSTEMS[harmonyId]) return;
+        appState.harmonySystem = harmonyId;
+        appState.activePreset = null;
+        const defaultMap = {
+          dim7: { blue: `e4`, red: `des4`, yellow: `bes3`, green: `fsharp3` },
+          ruimte: { blue: `west293`, red: `south370`, yellow: `east207`, green: `north92` },
+          ebminor: { blue: `db4`, red: `bb3`, yellow: `gb3`, green: `eb3` }
+        }[harmonyId];
+        LAYER_META.forEach(m => {
+          appState.layers[m.id].pitchId = defaultMap[m.id];
+        });
+        syncGlobalControls();
+        renderLayerCards();
+        saveAppState();
+      }
+
+      function toggleEclipse() {
+        appState.eclipseActive = !appState.eclipseActive;
+        updateEclipseAudioParams();
+        syncGlobalControls();
+        renderCompassCanvas();
+        const txt = document.getElementById(`status-text`);
+        if (txt) {
+          txt.textContent = appState.eclipseActive
+            ? `Zonsverduistering 12:03 actief: boventonen gedempt (-17,4 dB) en ruisvloer rond 1,3 kHz aangezweld.`
+            : `Eclips-filter uitgeschakeld; helder spectrum hersteld.`;
+        }
+        saveAppState();
+      }
+
+      function applyPreset(presetKey) {
+        const p = PRESETS[presetKey];
+        if (!p) return;
+        appState.bpm = p.bpm;
+        appState.timingMode = p.timingMode;
+        appState.harmonySystem = p.harmonySystem;
+        appState.eclipseActive = p.eclipseActive;
+        appState.activePreset = presetKey;
+        LAYER_META.forEach(m => {
+          appState.layers[m.id] = Object.assign({}, p.layers[m.id]);
+        });
+        if (isPlaying && audioCtx) {
+          playStartTime = audioCtx.currentTime;
+          lastScheduledNormalized = -0.001;
+          polymeterLastStep = -1;
+        }
+        updateEclipseAudioParams();
+        syncGlobalControls();
+        renderLayerCards();
+        updateSummaryHud();
+        renderCompassCanvas();
+        renderMatrixCanvas();
+
+        const txt = document.getElementById(`status-text`);
+        if (txt) txt.textContent = p.description;
+        saveAppState();
+      }
+
+      function updateLayerField(layerId, field, value) {
+        if (!appState.layers[layerId]) return;
+        appState.layers[layerId][field] = value;
+        appState.activePreset = null;
+        const l = appState.layers[layerId];
+        const rDef = getRhythmDef(l.rhythmId);
+        const pDef = getPitchDef(appState.harmonySystem, l.pitchId);
+        const stepsEl = document.getElementById(`steps-tag-${layerId}`);
+        const freqAzEl = document.getElementById(`freq-az-${layerId}`);
+        if (stepsEl) stepsEl.textContent = `${rDef.steps} slagen`;
+        if (freqAzEl) freqAzEl.textContent = `${pDef.freq.toFixed(1)} Hz · ${l.azimuth}°`;
+        syncGlobalControls();
+        updateSummaryHud();
+        renderCompassCanvas();
+        renderMatrixCanvas();
+        saveAppState();
+      }
+
+      function previewLayer(layerId) {
+        if (!appState.layers[layerId]) return;
+        initAudioIfNeeded();
+        if (!audioCtx) return;
+        triggerVoice(layerId, audioCtx.currentTime, 0.95);
+        triggerVisualFlash(layerId, 0);
+        renderCompassCanvas();
+        renderMatrixCanvas();
+      }
+
+      function auditionMatrixAtPosition(normPos) {
+        initAudioIfNeeded();
+        if (!audioCtx) return;
+        const activeIds = LAYER_META.map(m => m.id).filter(id => isLayerAudible(id));
+        const hitIds = [];
+        activeIds.forEach(id => {
+          const rDef = getRhythmDef(appState.layers[id].rhythmId);
+          rDef.positions.forEach((p, idx) => {
+            if (Math.abs(p - normPos) <= 0.045) {
+              triggerVoice(id, audioCtx.currentTime, rDef.accents[idx] || 0.8);
+              triggerVisualFlash(id, idx);
+              hitIds.push(id);
+            }
+          });
+        });
+        if (hitIds.length >= 2) {
+          triggerCoincidenceVisual(hitIds);
+        }
+        currentProgress = Math.max(0, Math.min(1, normPos));
+        currentCompassAngle = Math.round(currentProgress * 360) % 360;
+        renderCompassCanvas();
+        renderMatrixCanvas();
+      }
+
+      function updateLayerVolume(layerId, val) {
+        if (!appState.layers[layerId]) return;
+        appState.layers[layerId].volume = val;
+        const card = document.getElementById(`card-${layerId}`);
+        if (card) {
+          const lbl = card.querySelector(`label[for="vol-${layerId}"]`);
+          if (lbl) lbl.textContent = `Laagvolume (${Math.round(val * 100)}%)`;
+        }
+        saveAppState();
+      }
+
+      function toggleEnabled(layerId) {
+        if (!appState.layers[layerId]) return;
+        appState.layers[layerId].enabled = !appState.layers[layerId].enabled;
+        appState.activePreset = null;
+        syncGlobalControls();
+        renderLayerCards();
+        updateSummaryHud();
+        renderCompassCanvas();
+        renderMatrixCanvas();
+        saveAppState();
+      }
+
+      function toggleSolo(layerId) {
+        if (!appState.layers[layerId]) return;
+        appState.layers[layerId].solo = !appState.layers[layerId].solo;
+        renderLayerCards();
+        updateSummaryHud();
+        renderCompassCanvas();
+        renderMatrixCanvas();
+        saveAppState();
+      }
+
+      function resetDefaults(btn) {
+        if (btn && btn.dataset.armed !== `true`) {
+          btn.dataset.armed = `true`;
+          btn.textContent = `Bevestig herstel`;
+          setTimeout(() => {
+            if (btn.dataset.armed === `true`) {
+              btn.dataset.armed = `false`;
+              btn.textContent = `Standaard`;
+            }
+          }, 3500);
+          return;
+        }
+        if (btn) {
+          btn.dataset.armed = `false`;
+          btn.textContent = `Standaard`;
+        }
+        applyPreset(`hemiola32`);
+      }
+
+      /* Expose inline handlers cleanly */
+      window.togglePlay = togglePlay;
+      window.syncTempoFromSlider = syncTempoFromSlider;
+      window.syncTempoFromNumber = syncTempoFromNumber;
+      window.setTimingMode = setTimingMode;
+      window.setHarmonySystem = setHarmonySystem;
+      window.toggleEclipse = toggleEclipse;
+      window.applyPreset = applyPreset;
+      window.updateLayerField = updateLayerField;
+      window.previewLayer = previewLayer;
+      window.updateLayerVolume = updateLayerVolume;
+      window.toggleEnabled = toggleEnabled;
+      window.toggleSolo = toggleSolo;
+      window.resetDefaults = resetDefaults;
+
+      /* ---------- INITIALIZATION ---------- */
+      async function initApp() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          try {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && saved.layers && saved.bpm) {
+              appState = saved;
+            }
+          } catch (_) {
+            /* Use default state */
+          }
+        }
+
+        syncGlobalControls();
+        renderLayerCards();
+        updateSummaryHud();
+        renderCompassCanvas();
+        renderMatrixCanvas();
+
+        window.addEventListener(`resize`, () => {
+          renderCompassCanvas();
+          renderMatrixCanvas();
+        });
+
+        const matrixCanvas = document.getElementById(`matrix-canvas`);
+        if (matrixCanvas) {
+          matrixCanvas.addEventListener(`click`, e => {
+            const rect = matrixCanvas.getBoundingClientRect();
+            const padL = 78;
+            const padR = 24;
+            const plotW = Math.max(10, rect.width - padL - padR);
+            const relX = e.clientX - rect.left - padL;
+            const norm = Math.max(0, Math.min(1, relX / plotW));
+            auditionMatrixAtPosition(norm);
+          });
+        }
+
+        const compassCanvas = document.getElementById(`compass-canvas`);
+        if (compassCanvas) {
+          compassCanvas.addEventListener(`click`, e => {
+            const rect = compassCanvas.getBoundingClientRect();
+            const dx = e.clientX - (rect.left + rect.width / 2);
+            const dy = e.clientY - (rect.top + rect.height / 2);
+            let angle = Math.atan2(dy, dx) + Math.PI / 2;
+            if (angle < 0) angle += Math.PI * 2;
+            const norm = angle / (Math.PI * 2);
+            auditionMatrixAtPosition(norm);
+          });
+        }
+
+        document.addEventListener(`keydown`, e => {
+          if (e.code === `Space` && e.target.tagName !== `INPUT` && e.target.tagName !== `SELECT` && e.target.tagName !== `BUTTON`) {
+            e.preventDefault();
+            togglePlay();
+          }
+        });
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      initApp();
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,3599 @@
+<!DOCTYPE html>
+<html lang="nl"><head>
+<meta http-equiv="content-type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="nocturne">
+  <title>Het Nachtelijk Jazzatelier — Interactieve Jazzstudio &amp; Harmonie-werkbank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="Het%20Nachtelijk%20Jazzatelier%20%E2%80%94%20Interactieve%20Jazzstudio%20&amp;%20Harmonie-werkbank_files/css2_d3My.css" rel="stylesheet">
+  <script src="Het%20Nachtelijk%20Jazzatelier%20%E2%80%94%20Interactieve%20Jazzstudio%20&amp;%20Harmonie-werkbank_files/lucide.min_d3My.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Nocturne palette & surfaces */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Ink */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+
+      /* 3. Shared tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(2rem, 1.45rem + 1.8vw, 2.75rem);
+      --headline-size: clamp(1.35rem, 1.15rem + 0.6vw, 1.65rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    p { margin: 0; max-width: 68ch; }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+    .muted { color: var(--on-surface-variant); }
+
+    /* Nocturne Panels & Observation Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      color: var(--on-surface);
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      line-height: 1.08;
+      margin-top: var(--space-xs);
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .hero-lede {
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+      font-size: var(--body-size);
+      line-height: 1.6;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .stat-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .stat-val {
+      font-family: var(--font-headline);
+      font-size: clamp(1.35rem, 1.15rem + 0.5vw, 1.75rem);
+      font-weight: 500;
+      color: var(--on-surface);
+      line-height: 1.15;
+      margin-top: var(--space-xs);
+    }
+    .stat-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      margin-top: var(--space-xs);
+    }
+
+    /* Quick section jump bar */
+    .studio-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .nav-pill:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+
+    /* Buttons & Controls */
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+      border-color: var(--on-primary-container);
+    }
+    .btn-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+    }
+    .btn-sky {
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border-color: color-mix(in srgb, var(--tertiary) 40%, transparent);
+    }
+    .btn-sky:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--tertiary) 22%, transparent);
+    }
+    .btn-danger-arm {
+      background: var(--coral-tint);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 40%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 40%, transparent);
+    }
+
+    /* Inputs with always-visible labels above */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .studio-select, .studio-input, .studio-textarea {
+      min-height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--body-size);
+    }
+    .studio-select {
+      padding-right: var(--space-xl);
+    }
+    .studio-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .range-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 80px;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 44px;
+    }
+
+    /* Section headers */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+    }
+    .section-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    /* Transport Console */
+    .transport-bar {
+      display: grid;
+      grid-template-columns: auto repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .transport-actions {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .beat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .beat-cells {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .beat-cell {
+      min-width: 54px;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .beat-cell.accent-beat {
+      border-color: var(--outline);
+    }
+    .beat-cell.active-beat {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+    .beat-cell.active-beat .beat-hint {
+      color: var(--on-primary);
+    }
+    .beat-hint {
+      font-size: 0.6875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Style Family Tree & Selector */
+    .lineage-rail {
+      display: flex;
+      gap: var(--space-sm);
+      overflow-x: auto;
+      padding-bottom: var(--space-sm);
+      scrollbar-width: thin;
+      scrollbar-color: var(--outline) var(--background);
+    }
+    .style-node {
+      flex: 0 0 185px;
+      min-height: 92px;
+      text-align: left;
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .style-node:hover {
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+    .style-node.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .style-node-era {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .style-node.is-active .style-node-era {
+      color: var(--primary);
+    }
+    .style-node-name {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 500;
+      line-height: 1.15;
+    }
+    .style-node-meter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .dossier-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .trait-bars {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .trait-row {
+      display: grid;
+      grid-template-columns: 145px minmax(0, 1fr) 48px;
+      gap: var(--space-sm);
+      align-items: center;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .trait-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .trait-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-medium) var(--ease-out);
+    }
+
+    /* Lead Sheet & Antiphony Split */
+    .studio-two-col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+    .leadsheet-well {
+      min-height: 300px;
+      overflow-x: auto;
+    }
+    .leadsheet-svg {
+      width: 100%;
+      min-width: 640px;
+      height: auto;
+      display: block;
+    }
+    .bar-clickable {
+      cursor: pointer;
+    }
+    .bar-clickable:hover .bar-bg {
+      fill: var(--surface-container-high);
+      fill-opacity: 0.45;
+    }
+
+    /* Polyrhythm Dot Grid */
+    .poly-matrix {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .poly-lane {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .poly-dots {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 36px;
+    }
+    .poly-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: var(--rounded-full);
+      background: var(--outline);
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .poly-dot.is-primary { background: var(--data-1); }
+    .poly-dot.is-secondary { background: var(--data-2); }
+    .poly-dot.is-coincide {
+      width: 18px;
+      height: 18px;
+      background: var(--data-3);
+    }
+    .poly-dot.is-hit {
+      transform: scale(1.45);
+      box-shadow: 0 0 0 3px var(--brass-tint);
+    }
+
+    /* Chord Lab & Progression Builder */
+    .chord-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .chord-slots {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .chord-slot {
+      min-height: 82px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .chord-slot:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .chord-slot.is-selected {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .chord-slot.is-playing {
+      border-color: var(--data-3);
+      background: var(--mint-tint);
+    }
+    .chord-symbol {
+      font-family: var(--font-headline);
+      font-size: 1.45rem;
+      color: var(--primary);
+    }
+    .chord-notes-line {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .interval-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+
+    /* Interactive Piano Keyboard */
+    .keyboard-shell {
+      overflow-x: auto;
+      padding-bottom: var(--space-xs);
+    }
+    .piano-keys {
+      position: relative;
+      display: flex;
+      height: 176px;
+      min-width: 700px;
+      user-select: none;
+    }
+    .white-key {
+      flex: 1;
+      height: 100%;
+      background: var(--on-surface);
+      color: var(--background);
+      border: 1px solid var(--outline-variant);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: var(--space-sm);
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .white-key:hover { background: var(--on-primary-container); }
+    .white-key.is-pressed { background: var(--primary); color: var(--on-primary); }
+    .white-key.in-scale { box-shadow: inset 0 -6px 0 var(--data-2); }
+    .white-key.is-root { box-shadow: inset 0 -6px 0 var(--data-1); }
+    .white-key.is-bluenote { box-shadow: inset 0 -6px 0 var(--data-4); }
+    .white-key.in-chord::after {
+      content: "";
+      position: absolute;
+      bottom: 34px;
+      width: 10px;
+      height: 10px;
+      border-radius: var(--rounded-full);
+      background: var(--data-3);
+      border: 1px solid var(--background);
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 108px;
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+      border-radius: 0 0 var(--rounded) var(--rounded);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: var(--space-xs);
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: 0.625rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .black-key:hover { background: var(--outline); }
+    .black-key.is-pressed { background: var(--primary); color: var(--on-primary); }
+    .black-key.in-scale { box-shadow: inset 0 -5px 0 var(--data-2); }
+    .black-key.is-root { box-shadow: inset 0 -5px 0 var(--data-1); }
+    .black-key.is-bluenote { box-shadow: inset 0 -5px 0 var(--data-4); }
+    .black-key.in-chord::after {
+      content: "";
+      position: absolute;
+      bottom: 24px;
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--data-3);
+    }
+
+    /* Timbre / Spectrum Visualizer */
+    .scope-canvas {
+      width: 100%;
+      height: 150px;
+      min-height: 150px;
+      display: block;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .status-toast {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--data-3);
+      min-height: 1.25rem;
+    }
+
+    /* Mobile breakpoint */
+    @media (max-width: 900px) {
+      .hero-header,
+      .dossier-grid,
+      .studio-two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .transport-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .transport-actions {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .hero-stats {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .transport-bar {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .chord-slots {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .trait-row {
+        grid-template-columns: 115px minmax(0, 1fr) 40px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HERO HEADER -->
+    <header class="hero-header">
+      <div>
+        <div class="coord-label">NL · INTERACTIEVE JAZZ-WEBSTUDIO · KLANK &amp; HARMONIE</div>
+        <h1 class="hero-title">Het Nachtelijk <em>Jazzatelier</em></h1>
+        <p class="deck-brass">Stamboom · Maatsoorten · Antifonie · Uitgebreide akkoorden · Klankkleur</p>
+        <p class="hero-lede">
+          Verken de evolutie van West-Afrikaanse polyritmiek tot ragtime, blues, swing, bebop, cool jazz, hard bop, modal jazz, free jazz en fusion.
+          Beluister live maatsoorten (van 4/4 swing tot 5/4 zoals <em>Take Five</em>), schakel vraag-en-antwoordpatronen in, bouw septiem- tot tredeciemakkoorden en speel direct mee op het klavier.
+        </p>
+      </div>
+      <div class="hero-stats" aria-label="Actieve studio-status">
+        <div class="stat-tile">
+          <div class="coord-label">ACTIEVE STIJL</div>
+          <div class="stat-val" id="hero-style-name">Swing</div>
+          <div class="stat-sub" id="hero-style-era">ca. 1930–1945</div>
+        </div>
+        <div class="stat-tile">
+          <div class="coord-label">MAAT &amp; FEEL</div>
+          <div class="stat-val mono" id="hero-meter-val">4/4</div>
+          <div class="stat-sub" id="hero-swing-label">Triolenfeel 2:1</div>
+        </div>
+        <div class="stat-tile">
+          <div class="coord-label">TOONLADDER</div>
+          <div class="stat-val" id="hero-scale-name">D Dorisch</div>
+          <div class="stat-sub" id="hero-timbre-label">Tenorsaxofoon</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- STUDIO QUICK JUMP & STORAGE BAR -->
+    <nav class="studio-nav" aria-label="Studio-onderdelen">
+      <div class="nav-links">
+        <a class="nav-pill" href="#sec-stijlen"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="git-branch" aria-hidden="true" class="lucide lucide-git-branch"><path d="M15 6a9 9 0 0 0-9 9V3"></path><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle></svg> Stijlen &amp; Stamboom</a>
+        <a class="nav-pill" href="#sec-transport"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sliders" aria-hidden="true" class="lucide lucide-sliders"><path d="M10 8h4"></path><path d="M12 21v-9"></path><path d="M12 8V3"></path><path d="M17 16h4"></path><path d="M19 12V3"></path><path d="M19 21v-5"></path><path d="M3 14h4"></path><path d="M5 10V3"></path><path d="M5 21v-7"></path></svg> Maat &amp; Antifonie</a>
+        <a class="nav-pill" href="#sec-leerblad"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="music" aria-hidden="true" class="lucide lucide-music"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg> Jazz-leerblad</a>
+        <a class="nav-pill" href="#sec-harmonie"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" aria-hidden="true" class="lucide lucide-layers"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg> Akkoorden &amp; Chromatiek</a>
+        <a class="nav-pill" href="#sec-klavier"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="audio-waveform" aria-hidden="true" class="lucide lucide-audio-waveform"><path d="M2 13a2 2 0 0 0 2-2V7a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0V4a2 2 0 0 1 4 0v13a2 2 0 0 0 4 0v-4a2 2 0 0 1 2-2"></path></svg> Toonladders &amp; Klankkleur</a>
+      </div>
+      <div class="transport-actions">
+        <span class="status-toast" id="studio-status" aria-live="polite">Klaar om te spelen</span>
+        <button type="button" class="btn" id="btn-reset-studio" onclick="handleResetStudio(this)">Herstel studio</button>
+      </div>
+    </nav>
+
+    <!-- 1. JAZZSTIJLEN & STAMBOOM -->
+    <section id="sec-stijlen" class="panel" aria-labelledby="h-stijlen">
+      <div class="section-head">
+        <div>
+          <div class="coord-label">01 · HISTORISCHE &amp; STILISTISCHE STAMBOOM</div>
+          <h2 class="section-title" id="h-stijlen">Van West-Afrikaanse <em>polyritmiek</em> tot fusion</h2>
+        </div>
+        <div class="transport-actions">
+          <button type="button" class="btn btn-primary" onclick="playStyleShowcase()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="play" aria-hidden="true" class="lucide lucide-play"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg> Speel stijlvoorbeeld
+          </button>
+        </div>
+      </div>
+
+      <div class="lineage-rail" id="style-rail" role="tablist" aria-label="Kies een jazzstijl">
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('afro-roots')">
+          <span class="style-node-era">Voorloper · Traditie</span>
+          <span class="style-node-name">West-Afrikaanse Wortels</span>
+          <span class="style-node-meter">4/4 Recht · 108 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('ragtime')">
+          <span class="style-node-era">ca. 1895–1920</span>
+          <span class="style-node-name">Ragtime &amp; Stride</span>
+          <span class="style-node-meter">4/4 Recht · 104 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('blues')">
+          <span class="style-node-era">ca. 1870–heden</span>
+          <span class="style-node-name">Blues</span>
+          <span class="style-node-meter">4/4 Swing (accent 2 &amp; 4) · 88 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('early-jazz')">
+          <span class="style-node-era">ca. 1915–1929</span>
+          <span class="style-node-name">Early Jazz</span>
+          <span class="style-node-meter">4/4 Swing (accent 2 &amp; 4) · 122 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node is-active" role="tab" aria-selected="true" onclick="selectStyle('swing')">
+          <span class="style-node-era">ca. 1930–1945</span>
+          <span class="style-node-name">Swing</span>
+          <span class="style-node-meter">4/4 Swing (accent 2 &amp; 4) · 132 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('bebop')">
+          <span class="style-node-era">ca. 1940–1955</span>
+          <span class="style-node-name">Bebop / Bop</span>
+          <span class="style-node-meter">4/4 Recht · 176 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('cool-jazz')">
+          <span class="style-node-era">ca. 1949–1960</span>
+          <span class="style-node-name">Cool Jazz</span>
+          <span class="style-node-meter">5/4 (3 + 2) · 158 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('hard-bop')">
+          <span class="style-node-era">ca. 1955–1968</span>
+          <span class="style-node-name">Hard Bop &amp; Souljazz</span>
+          <span class="style-node-meter">4/4 Swing (accent 2 &amp; 4) · 126 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('modal-jazz')">
+          <span class="style-node-era">ca. 1958–1967</span>
+          <span class="style-node-name">Modal Jazz</span>
+          <span class="style-node-meter">4/4 Swing (accent 2 &amp; 4) · 112 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('free-jazz')">
+          <span class="style-node-era">ca. 1959–heden</span>
+          <span class="style-node-name">Free Jazz &amp; Instant Composing</span>
+          <span class="style-node-meter">7/4 (4 + 3) · 138 BPM</span>
+        </button>
+      
+        <button type="button" class="style-node " role="tab" aria-selected="false" onclick="selectStyle('fusion')">
+          <span class="style-node-era">ca. 1969–heden</span>
+          <span class="style-node-name">Fusion, Latin &amp; Afrobeat</span>
+          <span class="style-node-meter">4/4 Recht · 118 BPM</span>
+        </button>
+      </div>
+
+      <div class="dossier-grid">
+        <div class="observation-well">
+          <div class="transport-actions" style="justify-content: space-between; margin-bottom: var(--space-sm);">
+            <span class="badge badge-brass" id="dossier-era-badge">ca. 1930–1945</span>
+            <span class="badge" id="dossier-origin-badge">Kansas City &amp; New York</span>
+          </div>
+          <h3 id="dossier-title" style="font-size: 1.5rem; margin-bottom: var(--space-xs);">Swing</h3>
+          <p id="dossier-desc" style="color: var(--on-surface); line-height: 1.6; margin-bottom: var(--space-md);">Het commerciële hoogtepunt van de jazz als dansmuziek, gedragen door bigbands van 10 tot 20 musici en gemengde ensembles zoals dat van Benny Goodman en Teddy Wilson. Blazerssecties spelen aantrekkelijke arrangementen in een 8-beat phrase.</p>
+          <div class="card-grid">
+            <div>
+              <div class="coord-label">SLEUTELMUSICI &amp; STUKKEN</div>
+              <p id="dossier-artists" class="muted" style="margin-top: var(--space-xs);">Duke Ellington ("It Don't Mean a Thing"), Count Basie ("Swingin' the Blues"), Lester Young, Coleman Hawkins, Ella Fitzgerald.</p>
+            </div>
+            <div>
+              <div class="coord-label">RITME, HARMONIE &amp; KLANK</div>
+              <p id="dossier-mechanics" class="muted" style="margin-top: var(--space-xs);">Triolenfeel (2:1 duurverhouding voor swingende achtsten), vingerknippen en hi-hat op de 2e en 4e tel, vloeiende 4/4-puls en II–V–I harmonie met septiem- en none-akkoorden.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="observation-well">
+          <div class="coord-label" style="margin-bottom: var(--space-md);">STILISTISCH PROFIEL</div>
+          <div class="trait-bars" id="dossier-traits">
+          <div class="trait-row">
+            <span>Improvisatie</span>
+            <div class="trait-track"><div class="trait-fill" style="width: 74%;"></div></div>
+            <span class="mono" style="text-align: right; color: var(--primary);">74%</span>
+          </div>
+        
+          <div class="trait-row">
+            <span>Harmonie</span>
+            <div class="trait-track"><div class="trait-fill" style="width: 72%;"></div></div>
+            <span class="mono" style="text-align: right; color: var(--primary);">72%</span>
+          </div>
+        
+          <div class="trait-row">
+            <span>Ritmische complexiteit</span>
+            <div class="trait-track"><div class="trait-fill" style="width: 86%;"></div></div>
+            <span class="mono" style="text-align: right; color: var(--primary);">86%</span>
+          </div>
+        
+          <div class="trait-row">
+            <span>Antifonie / Interactie</span>
+            <div class="trait-track"><div class="trait-fill" style="width: 84%;"></div></div>
+            <span class="mono" style="text-align: right; color: var(--primary);">84%</span>
+          </div>
+        </div>
+          <div style="margin-top: var(--space-md); padding-top: var(--space-sm); border-top: var(--hairline);">
+            <div class="coord-label">AANBEVOLEN KLANKKLEUR &amp; LADDER</div>
+            <div id="dossier-recs" class="interval-pills">
+          <span class="badge badge-brass">Tenorsaxofoon</span>
+          <span class="badge">C Ionisch (Kerktoonladder I)</span>
+          <span class="badge badge-mint">4/4 Swing (accent 2 &amp; 4)</span>
+        </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRANSPORT, MAATSOORTEN, ANTIFONIE & POLYRITMIEK -->
+    <section id="sec-transport" class="panel" aria-labelledby="h-transport">
+      <div class="section-head">
+        <div>
+          <div class="coord-label">02 · RITMESECTIE, MAATSOORTEN &amp; ANTIFONIE</div>
+          <h2 class="section-title" id="h-transport">Timing, <em>oneven maten</em> &amp; vraag-en-antwoord</h2>
+        </div>
+        <div class="interval-pills">
+          <span class="badge" id="antiphony-role-badge">Ensemble speelt thema</span>
+          <span class="badge badge-mint" id="measure-counter-badge">Maat 1 / 4 · Tel 1</span>
+        </div>
+      </div>
+
+      <div class="transport-bar">
+        <div class="transport-actions">
+          <button type="button" class="btn btn-primary" id="btn-play-toggle" onclick="togglePlayback()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="play" aria-hidden="true" class="lucide lucide-play"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg> <span id="play-btn-text">Start studio</span>
+          </button>
+          <button type="button" class="btn" onclick="stopPlayback()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="square" aria-hidden="true" class="lucide lucide-square"><rect width="18" height="18" x="3" y="3" rx="2"></rect></svg> Stop
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="input-bpm">Tempo (BPM)</label>
+          <div class="range-pair">
+            <input type="range" id="slider-bpm" min="50" max="240" value="132" oninput="syncBpmFromSlider(this.value)" aria-label="Tempo schuifregelaar">
+            <input type="number" id="input-bpm" class="studio-input mono" min="50" max="240" value="132" oninput="syncBpmFromNumber(this.value)">
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-meter">Maatsoort &amp; onderverdeling</label>
+          <select id="select-meter" class="studio-select" onchange="setMeter(this.value)">
+            <option value="4/4-swing" selected="selected">4/4 Swing (accent op 2 &amp; 4)</option>
+            <option value="4/4-straight">4/4 Recht (Bop / Fusion / Ragtime)</option>
+            <option value="5/4-32">5/4 Take Five (3 + 2 onderverdeling)</option>
+            <option value="5/4-23">5/4 (2 + 3 onderverdeling)</option>
+            <option value="7/4-43">7/4 Oneven (4 + 3 zoals Colaiuta)</option>
+            <option value="3/4">3/4 Jazzwals (1 · 2 · 3)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="slider-swing">Swing-feel (<span id="swing-ratio-readout">67% · Triolenfeel 2:1</span>)</label>
+          <input type="range" id="slider-swing" min="50" max="75" value="67" oninput="setSwingRatio(this.value)">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-antiphony">Antifonie (Vraag &amp; Antwoord)</label>
+          <select id="select-antiphony" class="studio-select" onchange="setAntiphonyMode(this.value)">
+            <option value="off" selected="selected">Uit — Doorlopend thema</option>
+            <option value="auto">Aan — Band roept, solist improviseert</option>
+            <option value="interactive">Interactief — Band roept, jij antwoordt</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="beat-strip">
+        <div>
+          <div class="coord-label" style="margin-bottom: var(--space-xs);">MAATPULS &amp; ANKERPUNTEN</div>
+          <div class="beat-cells" id="beat-cells">
+          <div class="beat-cell " id="beat-cell-0">
+            <strong>1</strong>
+            <span class="beat-hint">Zin 1</span>
+          </div>
+        
+          <div class="beat-cell accent-beat" id="beat-cell-1">
+            <strong>2</strong>
+            <span class="beat-hint">Knip 2</span>
+          </div>
+        
+          <div class="beat-cell " id="beat-cell-2">
+            <strong>3</strong>
+            <span class="beat-hint">Tel 3</span>
+          </div>
+        
+          <div class="beat-cell accent-beat" id="beat-cell-3">
+            <strong>4</strong>
+            <span class="beat-hint">Knip 4</span>
+          </div>
+        </div>
+        </div>
+
+        <div class="field-group" style="min-width: 240px;">
+          <label class="field-label" for="select-polyrhythm">Polyritmiek-laag (West-Afrikaanse percussie)</label>
+          <select id="select-polyrhythm" class="studio-select" onchange="setPolyrhythm(this.value)">
+            <option value="none" selected="selected">Uit — Alleen jazz-ritmesectie</option>
+            <option value="3:2">3 tegen 2 (Hemiola · "Geef de boter door")</option>
+            <option value="4:3">4 tegen 3 (Tegenritme op zelfde maat)</option>
+            <option value="5:4">5 tegen 4 (Complexe polypuls)</option>
+            <option value="poly5v4">Polymetriek (5-staps patroon over 4/4)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="observation-well" style="margin-top: var(--space-md);" id="polyrhythm-well">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); align-items: center;">
+          <span class="coord-label">STIPPENBAAN · POLYRITMIEK &amp; TEGENRITME</span>
+          <span class="muted" id="polyrhythm-caption" style="font-size: var(--label-size);">Kies een tegenritme om tegelijkertijd twee contrasterende pulsen te zien en horen op tama &amp; djembé.</span>
+        </div>
+        <div class="poly-matrix" id="poly-matrix"></div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIEF JAZZ-LEERBLAD (LEAD SHEET / OEFENBLAD) -->
+    <section id="sec-leerblad" class="panel" aria-labelledby="h-leerblad">
+      <div class="section-head">
+        <div>
+          <div class="coord-label">03 · INTERACTIEF JAZZ-LEERBLAD (LEAD SHEET &amp; OEFENBLAD)</div>
+          <h2 class="section-title" id="h-leerblad">Notenschrift, <em>akkoordsymbolen</em> &amp; oefennotities</h2>
+        </div>
+        <div class="transport-actions">
+          <div class="field-group">
+            <label class="field-label" for="select-leadsheet">Kies oefenblad</label>
+            <select id="select-leadsheet" class="studio-select" onchange="selectLeadsheet(this.value)"><option value="ls-afro">West-Afrikaanse Vraag &amp; Antwoord</option><option value="ls-ragtime">Honky Tonk Syncope (Ragtime)</option><option value="ls-blues">12-Maten Blues (AAB-kern)</option><option value="ls-early">French Quarter Paradeswing</option><option value="ls-swing" selected="selected">Bigband II–V–I Swingstandard</option><option value="ls-bebop">Minton's Playhouse Bop-lijn</option><option value="ls-takefive">5/4 Cool Jazz ("Take Five"-model)</option><option value="ls-hardbop">Hard Bop &amp; Gospel Shuffle</option><option value="ls-modal">Modale Verkenning (Dorisch)</option><option value="ls-nightandday">Cole Porter Chromatiek ("Night and Day")</option><option value="ls-free">Free Jazz &amp; Symmetrisch G°7</option><option value="ls-fusion">Afrobeat &amp; Jazz Fusion Groove</option></select>
+          </div>
+          <button type="button" class="btn btn-sky" onclick="exportLeadsheetTxt()" style="align-self: end;">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg> Exporteer .txt
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-two-col">
+        <div class="observation-well leadsheet-well">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <div>
+              <strong id="ls-title" style="font-family: var(--font-headline); font-size: 1.25rem;">Bigband II–V–I Swingstandard</strong>
+              <span id="ls-subtitle" class="muted" style="margin-left: var(--space-sm); font-size: var(--label-size);">Triolenfeel (2:1) &amp; 8-beat phrase</span>
+            </div>
+            <span class="badge badge-brass" id="ls-form-badge">4 maten · II–V–I–VI</span>
+          </div>
+          <div id="leadsheet-svg-container">
+        <svg class="leadsheet-svg" viewBox="0 0 760 185" role="img" aria-label="Interactief jazz-leerblad voor Bigband II–V–I Swingstandard">
+          <line x1="16" y1="68" x2="746" y2="68" stroke="var(--outline-variant)" stroke-width="1"></line><line x1="16" y1="79" x2="746" y2="79" stroke="var(--outline-variant)" stroke-width="1"></line><line x1="16" y1="90" x2="746" y2="90" stroke="var(--outline-variant)" stroke-width="1"></line><line x1="16" y1="101" x2="746" y2="101" stroke="var(--outline-variant)" stroke-width="1"></line><line x1="16" y1="112" x2="746" y2="112" stroke="var(--outline-variant)" stroke-width="1"></line>
+          
+        <text x="24" y="105" fill="var(--on-surface)" font-family="EB Garamond, serif" font-size="52" aria-hidden="true">𝄞</text>
+        <text x="66" y="86" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600">4</text>
+        <text x="66" y="106" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600">4</text>
+      
+          <g class="bar-clickable" id="ls-bar-0" onclick="auditionLeadsheetBar(0)"><rect class="bar-bg" id="ls-bar-bg-0" x="96" y="22" width="161" height="135" rx="4" fill="transparent"></rect><text x="106" y="20" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.06em">II-TRAP</text><text x="106" y="44" fill="var(--primary)" font-family="EB Garamond, serif" font-size="22" font-weight="600">Dm9</text><line x1="96" y1="68" x2="96" y2="112" stroke="var(--outline)" stroke-width="1.2"></line><ellipse id="ls-note-0-0" cx="118" cy="106.5" rx="6" ry="4.5" transform="rotate(-18 118 106.5)" fill="var(--on-surface)"></ellipse><line x1="123.5" y1="106.5" x2="123.5" y2="80.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-0-1" cx="151.25" cy="95.5" rx="6" ry="4.5" transform="rotate(-18 151.25 95.5)" fill="var(--on-surface)"></ellipse><line x1="156.75" y1="95.5" x2="156.75" y2="69.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-0-2" cx="184.5" cy="84.5" rx="6" ry="4.5" transform="rotate(-18 184.5 84.5)" fill="var(--on-surface)"></ellipse><line x1="179" y1="84.5" x2="179" y2="110.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-0-3" cx="217.75" cy="73.5" rx="6" ry="4.5" transform="rotate(-18 217.75 73.5)" fill="var(--on-surface)"></ellipse><line x1="212.25" y1="73.5" x2="212.25" y2="99.5" stroke="var(--on-surface)" stroke-width="1.2"></line></g><g class="bar-clickable" id="ls-bar-1" onclick="auditionLeadsheetBar(1)"><rect class="bar-bg" id="ls-bar-bg-1" x="257" y="22" width="161" height="135" rx="4" fill="transparent"></rect><text x="267" y="20" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.06em">V-SPANNING</text><text x="267" y="44" fill="var(--primary)" font-family="EB Garamond, serif" font-size="22" font-weight="600">G13</text><line x1="257" y1="68" x2="257" y2="112" stroke="var(--outline)" stroke-width="1.2"></line><ellipse id="ls-note-1-0" cx="279" cy="79" rx="6" ry="4.5" transform="rotate(-18 279 79)" fill="var(--on-surface)"></ellipse><line x1="273.5" y1="79" x2="273.5" y2="105" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-1-1" cx="312.25" cy="90" rx="6" ry="4.5" transform="rotate(-18 312.25 90)" fill="var(--on-surface)"></ellipse><line x1="306.75" y1="90" x2="306.75" y2="116" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-1-2" cx="345.5" cy="95.5" rx="6" ry="4.5" transform="rotate(-18 345.5 95.5)" fill="var(--on-surface)"></ellipse><line x1="351" y1="95.5" x2="351" y2="69.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-1-3" cx="378.75" cy="106.5" rx="6" ry="4.5" transform="rotate(-18 378.75 106.5)" fill="var(--on-surface)"></ellipse><line x1="384.25" y1="106.5" x2="384.25" y2="80.5" stroke="var(--on-surface)" stroke-width="1.2"></line></g><g class="bar-clickable" id="ls-bar-2" onclick="auditionLeadsheetBar(2)"><rect class="bar-bg" id="ls-bar-bg-2" x="418" y="22" width="161" height="135" rx="4" fill="transparent"></rect><text x="428" y="20" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.06em">I-RUST</text><text x="428" y="44" fill="var(--primary)" font-family="EB Garamond, serif" font-size="22" font-weight="600">Cmaj9</text><line x1="418" y1="68" x2="418" y2="112" stroke="var(--outline)" stroke-width="1.2"></line><ellipse id="ls-note-2-0" cx="440" cy="112" rx="6" ry="4.5" transform="rotate(-18 440 112)" fill="var(--on-surface)"></ellipse><line x1="445.5" y1="112" x2="445.5" y2="86" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-2-1" cx="473.25" cy="101" rx="6" ry="4.5" transform="rotate(-18 473.25 101)" fill="var(--on-surface)"></ellipse><line x1="478.75" y1="101" x2="478.75" y2="75" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-2-2" cx="506.5" cy="90" rx="6" ry="4.5" transform="rotate(-18 506.5 90)" fill="var(--on-surface)"></ellipse><line x1="501" y1="90" x2="501" y2="116" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-2-3" cx="539.75" cy="79" rx="6" ry="4.5" transform="rotate(-18 539.75 79)" fill="var(--on-surface)"></ellipse><line x1="534.25" y1="79" x2="534.25" y2="105" stroke="var(--on-surface)" stroke-width="1.2"></line></g><g class="bar-clickable" id="ls-bar-3" onclick="auditionLeadsheetBar(3)"><rect class="bar-bg" id="ls-bar-bg-3" x="579" y="22" width="161" height="135" rx="4" fill="transparent"></rect><text x="589" y="20" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.06em">TURNAROUND</text><text x="589" y="44" fill="var(--primary)" font-family="EB Garamond, serif" font-size="22" font-weight="600">A7</text><line x1="579" y1="68" x2="579" y2="112" stroke="var(--outline)" stroke-width="1.2"></line><text x="587" y="88.5" fill="var(--data-4)" font-family="Plus Jakarta Sans, sans-serif" font-size="13">♭</text><ellipse id="ls-note-3-0" cx="601" cy="84.5" rx="6" ry="4.5" transform="rotate(-18 601 84.5)" fill="var(--on-surface)"></ellipse><line x1="595.5" y1="84.5" x2="595.5" y2="110.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-3-1" cx="634.25" cy="84.5" rx="6" ry="4.5" transform="rotate(-18 634.25 84.5)" fill="var(--on-surface)"></ellipse><line x1="628.75" y1="84.5" x2="628.75" y2="110.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-3-2" cx="667.5" cy="95.5" rx="6" ry="4.5" transform="rotate(-18 667.5 95.5)" fill="var(--on-surface)"></ellipse><line x1="673" y1="95.5" x2="673" y2="69.5" stroke="var(--on-surface)" stroke-width="1.2"></line><ellipse id="ls-note-3-3" cx="700.75" cy="101" rx="6" ry="4.5" transform="rotate(-18 700.75 101)" fill="var(--on-surface)"></ellipse><line x1="706.25" y1="101" x2="706.25" y2="75" stroke="var(--on-surface)" stroke-width="1.2"></line></g><line x1="742" y1="68" x2="742" y2="112" stroke="var(--outline)" stroke-width="1.2"></line><line x1="747" y1="68" x2="747" y2="112" stroke="var(--primary)" stroke-width="2.5"></line>
+        </svg>
+      </div>
+          <p class="muted" style="font-size: var(--label-size); margin-top: var(--space-xs);">
+            Tip: Klik op een maat in het leerblad om het bijbehorende akkoord te beluisteren en te analyseren in het Harmonielab.
+          </p>
+        </div>
+
+        <div class="panel-low" style="display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-md);">
+          <div>
+            <div class="coord-label">OEFENAANWIJZINGEN &amp; FRASERING</div>
+            <p id="ls-practice-tips" style="margin-top: var(--space-sm); line-height: 1.6;">Tel mee als danser of speler in een zin van 8 tellen (2 maten = 1 zin). Voel tel 1 als het begin of einde van een zin, en leg de vingerknip-swing op tel 2 en tel 4 (2:1 triolenfeel).</p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="ls-user-notes">Jouw eigen studie-aantekening (wordt bewaard)</label>
+            <textarea id="ls-user-notes" class="studio-textarea" oninput="saveUserNotes(this.value)" placeholder="Noteer hier je tellen, vingerzetting of improvisatie-idee…"></textarea>
+          </div>
+          <div class="interval-pills" id="ls-tags"><span class="badge">Triolenfeel 2:1</span><span class="badge">Dm9 → G13 → Cmaj9</span><span class="badge">8-beat zin</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. JAZZHARMONIEËN & AKKOORDENLAB -->
+    <section id="sec-harmonie" class="panel" aria-labelledby="h-harmonie">
+      <div class="section-head">
+        <div>
+          <div class="coord-label">04 · HARMONIE- &amp; AKKOORDENLAB</div>
+          <h2 class="section-title" id="h-harmonie">Septiem, none, <em>undeciem</em>, tredeciem &amp; chromatiek</h2>
+        </div>
+        <div class="transport-actions">
+          <button type="button" class="btn btn-primary" onclick="playCurrentChord(true)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="volume-2" aria-hidden="true" class="lucide lucide-volume-2"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"></path><path d="M16 9a5 5 0 0 1 0 6"></path><path d="M19.364 18.364a9 9 0 0 0 0-12.728"></path></svg> Klinkend akkoord
+          </button>
+          <button type="button" class="btn" onclick="playCurrentChordArpeggio()">
+            Arpeggio (toon voor toon)
+          </button>
+        </div>
+      </div>
+
+      <div class="chord-controls">
+        <div class="field-group">
+          <label class="field-label" for="select-chord-root">Grondtoon</label>
+          <select id="select-chord-root" class="studio-select" onchange="updateCustomChord()">
+            <option value="0">C</option>
+            <option value="1">C♯ / D♭</option>
+            <option value="2">D</option>
+            <option value="3">E♭</option>
+            <option value="4">E</option>
+            <option value="5">F</option>
+            <option value="6">F♯ / G♭</option>
+            <option value="7" selected="selected">G</option>
+            <option value="8">A♭</option>
+            <option value="9">A</option>
+            <option value="10">B♭</option>
+            <option value="11">B / C♭</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-chord-quality">Akkoordkleur &amp; extensie</label>
+          <select id="select-chord-quality" class="studio-select" onchange="updateCustomChord()">
+            <option value="triad">Drieklank (kaal — zeldzaam in jazz)</option>
+            <option value="maj7">Majeur Septiem (maj7)</option>
+            <option value="m7">Mineur Septiem (m7)</option>
+            <option value="7">Dominant Septiem (7)</option>
+            <option value="dim7">Symmetrisch Verminderd Septiem (°7)</option>
+            <option value="maj9">Majeur None (maj9)</option>
+            <option value="m9">Mineur None (m9)</option>
+            <option value="9">Dominant None (9)</option>
+            <option value="m11">Mineur Undeciem (m11)</option>
+            <option value="maj7s11">Lydisch Undeciem (maj7♯11)</option>
+            <option value="13" selected="selected">Dominant Tredeciem (13)</option>
+            <option value="maj13">Majeur Tredeciem (maj13)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-voicing">Stemvoering (Voicing)</label>
+          <select id="select-voicing" class="studio-select" onchange="updateCustomChord()">
+            <option value="open" selected="selected">Open Jazz Voicing (3–7–9–13)</option>
+            <option value="closed">Gesloten stapeling (1–3–5–7…)</option>
+            <option value="chromatic">Chromatische halve-toonspanning</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-prog-preset">Harmonie-preset (Bronvoorbeelden)</label>
+          <select id="select-prog-preset" class="studio-select" onchange="loadHarmonicPreset(this.value)">
+            <option value="251" selected="selected">II–V–I Uitgebreid (Dm9 → G13 → Cmaj9 → A7alt)</option>
+            <option value="nightandday">Cole Porter Chromatiek (C♭maj7 → B♭7 → E♭maj7 → E♭m7)</option>
+            <option value="blues">12-Maten Blues kern (C7 → F7 → C9 → G13)</option>
+            <option value="diminished">Symmetrisch G°7 &amp; F♯-leidtoon (G°7 → F♯7 → Gm9 → C13)</option>
+            <option value="takefive">Take Five 5/4 Vamp (E♭m7 → B♭m7 → E♭m7 → B♭m7)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="observation-well" style="margin-top: var(--space-md);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); align-items: center;">
+          <div>
+            <div class="coord-label">GESELECTEERD AKKOORD &amp; INTERVALLEN</div>
+            <div style="display: flex; align-items: baseline; gap: var(--space-md); margin-top: var(--space-xs);">
+              <span id="chord-display-symbol" style="font-family: var(--font-headline); font-size: 2rem; color: var(--primary);">G13</span>
+              <span id="chord-display-notes" class="mono" style="color: var(--tertiary);">G · B · D · F · A · E</span>
+            </div>
+          </div>
+          <div class="interval-pills" id="chord-interval-badges"><span class="badge badge-brass">1: G</span><span class="badge badge-brass">3: B</span><span class="badge badge-brass">5: D</span><span class="badge badge-mint">♭7: F</span><span class="badge badge-mint">9: A</span><span class="badge badge-mint">13: E</span></div>
+        </div>
+        <p id="chord-theory-note" class="muted" style="margin-top: var(--space-sm);">Dominant Tredeciem: Rijke Bigband- en Bebop-dominant: de tredeciem (13 = grote sext bovenin) geeft krachtige stuwkracht naar I.</p>
+
+        <div style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: var(--hairline);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="coord-label">4-MATEN PROGRESSIE (KLIK EEN VAK OM TE BEWERKEN MET BOVENSTAAND AKKOORD)</span>
+            <div class="transport-actions">
+              <button type="button" class="btn btn-primary" onclick="playProgressionPreview()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="play" aria-hidden="true" class="lucide lucide-play"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg> Speel 4-maten progressie
+              </button>
+              <button type="button" class="btn btn-sky" onclick="applyCustomChordToSelectedSlot()">Plaats akkoord in gekozen maat</button>
+            </div>
+          </div>
+          <div class="chord-slots" id="chord-slots">
+          <button type="button" class="chord-slot is-selected" id="chord-slot-0" onclick="selectProgressionSlot(0)">
+            <span class="coord-label">MAAT 1</span>
+            <span class="chord-symbol">Dm9</span>
+            <span class="chord-notes-line">D F A C</span>
+          </button>
+        
+          <button type="button" class="chord-slot " id="chord-slot-1" onclick="selectProgressionSlot(1)">
+            <span class="coord-label">MAAT 2</span>
+            <span class="chord-symbol">G13</span>
+            <span class="chord-notes-line">G B D F</span>
+          </button>
+        
+          <button type="button" class="chord-slot " id="chord-slot-2" onclick="selectProgressionSlot(2)">
+            <span class="coord-label">MAAT 3</span>
+            <span class="chord-symbol">Cmaj9</span>
+            <span class="chord-notes-line">C E G B</span>
+          </button>
+        
+          <button type="button" class="chord-slot " id="chord-slot-3" onclick="selectProgressionSlot(3)">
+            <span class="coord-label">MAAT 4</span>
+            <span class="chord-symbol">A7</span>
+            <span class="chord-notes-line">A D♭ E G</span>
+          </button>
+        </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. NOTEN, TOONLADDERS, KLAVIER & KLANKKLEUR -->
+    <section id="sec-klavier" class="panel" aria-labelledby="h-klavier">
+      <div class="section-head">
+        <div>
+          <div class="coord-label">05 · NOTEN, TOONLADDERS &amp; KLANKKLEUR (TIMBRE STUDIO)</div>
+          <h2 class="section-title" id="h-klavier">Kerktoonladders, <em>blue notes</em> &amp; instrumentatie</h2>
+        </div>
+        <div class="transport-actions">
+          <button type="button" class="btn btn-primary" onclick="playScaleDemo()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="play" aria-hidden="true" class="lucide lucide-play"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg> Speel toonladder
+          </button>
+          <button type="button" class="btn" onclick="playBlueNoteComparison()">
+            Hoor blue note-contrast
+          </button>
+        </div>
+      </div>
+
+      <div class="studio-two-col">
+        <!-- Left: Scale + Keyboard -->
+        <div class="observation-well">
+          <div class="chord-controls" style="margin-bottom: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="select-scale-root">Grondtoon ladder</label>
+              <select id="select-scale-root" class="studio-select" onchange="setScaleConfig()">
+                <option value="0">C</option>
+                <option value="1">C♯ / D♭</option>
+                <option value="2" selected="selected">D</option>
+                <option value="3">E♭</option>
+                <option value="4">E</option>
+                <option value="5">F</option>
+                <option value="6">F♯ / G♭</option>
+                <option value="7">G</option>
+                <option value="8">A♭</option>
+                <option value="9">A</option>
+                <option value="10">B♭</option>
+                <option value="11">B</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="select-scale-type">Toonladder / Kerktoonladder</label>
+              <select id="select-scale-type" class="studio-select" onchange="setScaleConfig()">
+                <optgroup label="Blues &amp; West-Afrikaanse traditie">
+                  <option value="pentatonic-minor">Mineur Pentatonisch (5-tonig, Afrikaanse traditie)</option>
+                  <option value="blues-hex">Hexatonische Bluestoonladder (met blue note ♭5)</option>
+                  <option value="blues-major">Majeur Bluestoonladder (met ♭3 blue note)</option>
+                </optgroup>
+                <optgroup label="Kerktoonladders (Modale jazz)">
+                  <option value="ionian">Ionisch (Majeur · maj7)</option>
+                  <option value="dorian" selected="selected">Dorisch (Modale jazz · m7 / m11)</option>
+                  <option value="phrygian">Frygisch (Spaans/donker · sus4♭9)</option>
+                  <option value="lydian">Lydisch (Zwevend · maj7♯11)</option>
+                  <option value="mixolydian">Mixolydisch (Dominant · 7 / 13)</option>
+                  <option value="aeolian">Eolisch (Natuurlijk mineur)</option>
+                  <option value="locrian">Lokrisch (Halfverminderd · m7♭5)</option>
+                </optgroup>
+                <optgroup label="Bebop &amp; Chromatiek">
+                  <option value="chromatic">Chromatisch (12 halve tonen · voorslagen)</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <div class="interval-pills" style="margin-bottom: var(--space-sm);">
+            <span class="badge badge-brass">Grondtoon</span>
+            <span class="badge">Toonladdernoot</span>
+            <span class="badge badge-coral">Blue note / Chromatiek</span>
+            <span class="badge badge-mint">In actief akkoord</span>
+          </div>
+
+          <div class="keyboard-shell">
+            <div class="piano-keys" id="piano-keys" role="group" aria-label="Interactief 2-octaafs jazzklavier (toetsen A tot K en W-E-T-Y-U)">
+          <button type="button" class="white-key in-scale" id="key-60" aria-label="Speel noot C" onpointerdown="triggerPianoKey(60)">
+            <span>C</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">A</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-61" style="left: 5.2%;" aria-label="Speel noot C♯" onpointerdown="triggerPianoKey(61)">
+            <span>C♯</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">W</span>
+          </button>
+        
+          <button type="button" class="white-key is-root in-chord" id="key-62" aria-label="Speel noot D" onpointerdown="triggerPianoKey(62)">
+            <span>D</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">S</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-63" style="left: 12.3%;" aria-label="Speel noot E♭" onpointerdown="triggerPianoKey(63)">
+            <span>E♭</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">E</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-64" aria-label="Speel noot E" onpointerdown="triggerPianoKey(64)">
+            <span>E</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">D</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-65" aria-label="Speel noot F" onpointerdown="triggerPianoKey(65)">
+            <span>F</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">F</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-66" style="left: 26.5%;" aria-label="Speel noot F♯" onpointerdown="triggerPianoKey(66)">
+            <span>F♯</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">T</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-67" aria-label="Speel noot G" onpointerdown="triggerPianoKey(67)">
+            <span>G</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">G</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-68" style="left: 33.7%;" aria-label="Speel noot A♭" onpointerdown="triggerPianoKey(68)">
+            <span>A♭</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">Y</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-69" aria-label="Speel noot A" onpointerdown="triggerPianoKey(69)">
+            <span>A</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">H</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-70" style="left: 40.8%;" aria-label="Speel noot B♭" onpointerdown="triggerPianoKey(70)">
+            <span>B♭</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">U</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-71" aria-label="Speel noot B" onpointerdown="triggerPianoKey(71)">
+            <span>B</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">J</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale" id="key-72" aria-label="Speel noot C" onpointerdown="triggerPianoKey(72)">
+            <span>C</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">K</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-73" style="left: 55.2%;" aria-label="Speel noot C♯" onpointerdown="triggerPianoKey(73)">
+            <span>C♯</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">O</span>
+          </button>
+        
+          <button type="button" class="white-key is-root in-chord" id="key-74" aria-label="Speel noot D" onpointerdown="triggerPianoKey(74)">
+            <span>D</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">L</span>
+          </button>
+        
+          <button type="button" class="black-key" id="key-75" style="left: 62.3%;" aria-label="Speel noot E♭" onpointerdown="triggerPianoKey(75)">
+            <span>E♭</span>
+            <span style="opacity: 0.55; font-size: 0.6rem;">P</span>
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-76" aria-label="Speel noot E" onpointerdown="triggerPianoKey(76)">
+            <span>E</span>
+            
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-77" aria-label="Speel noot F" onpointerdown="triggerPianoKey(77)">
+            <span>F</span>
+            
+          </button>
+        
+          <button type="button" class="black-key" id="key-78" style="left: 76.6%;" aria-label="Speel noot F♯" onpointerdown="triggerPianoKey(78)">
+            <span>F♯</span>
+            
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-79" aria-label="Speel noot G" onpointerdown="triggerPianoKey(79)">
+            <span>G</span>
+            
+          </button>
+        
+          <button type="button" class="black-key" id="key-80" style="left: 83.7%;" aria-label="Speel noot A♭" onpointerdown="triggerPianoKey(80)">
+            <span>A♭</span>
+            
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-81" aria-label="Speel noot A" onpointerdown="triggerPianoKey(81)">
+            <span>A</span>
+            
+          </button>
+        
+          <button type="button" class="black-key" id="key-82" style="left: 90.8%;" aria-label="Speel noot B♭" onpointerdown="triggerPianoKey(82)">
+            <span>B♭</span>
+            
+          </button>
+        
+          <button type="button" class="white-key in-scale in-chord" id="key-83" aria-label="Speel noot B" onpointerdown="triggerPianoKey(83)">
+            <span>B</span>
+            
+          </button>
+        </div>
+          </div>
+
+          <p id="scale-description" class="muted" style="margin-top: var(--space-sm); font-size: var(--label-size); line-height: 1.55;">Dorisch (Kerktoonladder II) op D (D – E – F – G – A – B – C): Dé signatuurladder van modale jazz (o.a. Miles Davis' Kind of Blue). Het is een mineurladder met een verhoogde zesde trap (6), ideaal over m7- en m11-akkoorden.</p>
+          <p class="muted" style="margin-top: var(--space-xs); font-size: var(--label-size);">
+            Toetsenbord-sneltoetsen: <span class="mono">A S D F G H J K L</span> (witte toetsen) en <span class="mono">W E T Y U O P</span> (zwarte toetsen).
+          </p>
+        </div>
+
+        <!-- Right: Timbre / Instrumentation Studio -->
+        <div class="panel-low" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div class="field-group">
+            <label class="field-label" for="select-timbre">Instrument &amp; klankkleur (Solostem)</label>
+            <select id="select-timbre" class="studio-select" onchange="setTimbre(this.value)">
+              <option value="sax" selected="selected">Tenorsaxofoon (Coleman Hawkins / Coltrane)</option>
+              <option value="trumpet">Cool Trompet (Miles Davis / Chet Baker)</option>
+              <option value="piano">Akoestische Jazzpiano (Monk / Brubeck)</option>
+              <option value="rhodes">Elektrische Piano (Herbie Hancock / Fusion)</option>
+              <option value="vibes">Vibrafoon (Milt Jackson / Cool)</option>
+              <option value="organ">Hammondorgel (Souljazz)</option>
+              <option value="guitar">Semi-akoestische Jazzgitaar (Charlie Christian)</option>
+              <option value="tama">West-Afrikaanse Tama / Talking Drum</option>
+            </select>
+          </div>
+
+          <div class="chord-controls">
+            <div class="field-group">
+              <label class="field-label" for="slider-cutoff">Helderheid (<span id="val-cutoff">2400 Hz</span>)</label>
+              <input type="range" id="slider-cutoff" min="450" max="5000" value="2400" oninput="setTimbreParam('cutoff', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="slider-harmonics">Boventonen (<span id="val-harmonics">55%</span>)</label>
+              <input type="range" id="slider-harmonics" min="0" max="100" value="55" oninput="setTimbreParam('harmonics', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="slider-vibrato">Vibrato (<span id="val-vibrato">28%</span>)</label>
+              <input type="range" id="slider-vibrato" min="0" max="100" value="28" oninput="setTimbreParam('vibrato', this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="slider-reverb">Club-galm (<span id="val-reverb">30%</span>)</label>
+              <input type="range" id="slider-reverb" min="0" max="100" value="30" oninput="setTimbreParam('reverb', this.value)">
+            </div>
+          </div>
+
+          <div class="observation-well">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+              <span class="coord-label">BOVENTONEN &amp; GOLFVORM (REAL-TIME)</span>
+              <span class="mono muted" id="timbre-harmonic-note" style="font-size: var(--label-size);">Warme riet-boventonen met ademvibrato</span>
+            </div>
+            <canvas id="scope-canvas" class="scope-canvas" aria-label="Golfvorm en boventonen van het gekozen instrument" width="380"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRONNENVERANTWOORDING -->
+    <footer class="panel-low" style="display: grid; gap: var(--space-sm);">
+      <div class="coord-label">BRONNEN &amp; MUZIEKTHEORETISCHE VERANTWOORDING</div>
+      <p class="muted" style="font-size: var(--label-size); line-height: 1.65;">
+        Alle stijlen, muzikale begrippen en oefenvoorbeelden in deze studio zijn samengesteld uit de aangeleverde bronnen: de stamboom en stijlgeschiedenis van jazz (o.a. Wikipedia over <em>Jazz</em>, <em>Bop</em>, <em>Afrikaanse muziek</em>, <em>Antifonie</em>, <em>Polyritmiek</em> en <em>Grafische partituur</em>; Maarten Weyler over de West-Afrikaanse wortels van jazz, blues en ragtime); ritmische en metrische analyses van <em>Take Five</em> in 5/4 (Dave Brubeck Quartet, Paul Desmond &amp; Joe Morello), oneven maatsoorten (7/4) en swingtellen op de 2e en 4e tel; John Valk over de harmonische en chromatische wendingen in <em>Night and Day</em> (Cole Porter); en de theoretische verhandelingen over het symmetrische <em>G°7</em>-akkoord, West-Afrikaanse percussie (<em>tama</em>/<em>dundun</em>), polyritmiek versus polymetriek en boventonen.
+      </p>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. MUZIEKTHEORIE & BRONGEBONDEN DATA
+    // =========================================================================
+    const NOTE_NAMES_FLAT = [`C`, `D♭`, `D`, `E♭`, `E`, `F`, `G♭`, `G`, `A♭`, `A`, `B♭`, `B`];
+    const NOTE_NAMES_SHARP = [`C`, `C♯`, `D`, `D♯`, `E`, `F`, `F♯`, `G`, `G♯`, `A`, `A♯`, `B`];
+
+    const STYLES = [
+      {
+        id: `afro-roots`,
+        name: `West-Afrikaanse Wortels`,
+        era: `Voorloper · Traditie`,
+        origin: `West-Afrika → Congo Square`,
+        meter: `4/4-straight`,
+        bpm: 108,
+        swing: 54,
+        polyrhythm: `3:2`,
+        timbre: `tama`,
+        scaleRoot: 0,
+        scaleType: `pentatonic-minor`,
+        leadsheetId: `ls-afro`,
+        desc: `De wortels van jazz liggen specifiek in West-Afrika en kwamen via Congo Square (New Orleans) tot bloei. Muziek is hier een sociale vorm van communiceren: het doel is de deelname van zoveel mogelijk mensen via collectieve participatie, vraag-en-antwoord (antifonie) en elkaar aanvullende ritmische lagen.`,
+        artists: `Traditionele West-Afrikaanse ensembles, Congo Square-bijeenkomsten; percussie: tama (talking drum), djembé en dundun.`,
+        mechanics: `Sterke pentatonische (vijftonige) traditie, doorgevoerde polyritmiek en tegenritmes, off-beats die de eigenlijke beat omspelen en directe vraag-en-antwoordinteractie tussen voorzanger en koor.`,
+        traits: { improvisatie: 85, harmonie: 30, ritmiek: 98, antiphonie: 100 }
+      },
+      {
+        id: `ragtime`,
+        name: `Ragtime & Stride`,
+        era: `ca. 1895–1920`,
+        origin: `Honky Tonks · Midwest`,
+        meter: `4/4-straight`,
+        bpm: 104,
+        swing: 50,
+        polyrhythm: `none`,
+        timbre: `piano`,
+        scaleRoot: 0,
+        scaleType: `ionian`,
+        leadsheetId: `ls-ragtime`,
+        desc: `Een rechtstreekse voorloper van de jazz waarin de pianist met twee handen een strak marserend ritme koppelt aan sterk gesyncopeerde thema's. Klassieke ragtime is polyritmisch maar kent geen improvisatie; rond 1920 ontstond hieruit de improviserende stride-piano en boogiewoogie.`,
+        artists: `Scott Joplin ("The Entertainer"), Fats Waller, Willie "the Lion" Smith; boogiewoogie: Pine Top Smith, Albert Ammons, Jimmy Yancey.`,
+        mechanics: `Rechte (niet-geswingde) notering, uitgesproken syncopering als substituut voor Afrikaanse polyritmiek, en een springende of rollende linkerhand.`,
+        traits: { improvisatie: 20, harmonie: 48, ritmiek: 75, antiphonie: 30 }
+      },
+      {
+        id: `blues`,
+        name: `Blues`,
+        era: `ca. 1870–heden`,
+        origin: `Zuidelijke VS · Emancipatie`,
+        meter: `4/4-swing`,
+        bpm: 88,
+        swing: 66,
+        polyrhythm: `none`,
+        timbre: `guitar`,
+        scaleRoot: 0,
+        scaleType: `blues-hex`,
+        leadsheetId: `ls-blues`,
+        desc: `Ontstaan na de Amerikaanse Burgeroorlog uit plantage-worksongs en shouts. Waar plantagezang collectief was, zet blues de individuele "Ik-figuur" centraal. De klassieke AAB-structuur is direct geboren uit het antifonale vraag-en-antwoordkarakter.`,
+        artists: `Blind Lemon Jefferson ("Hangman's Blues"), Bessie Smith ("St. Louis Blues"), Ma Rainey (T.O.B.A. / Rabbit Foot Minstrel Show).`,
+        mechanics: `12-maten schema (I7 – IV7 – V7), AAB-tekstvorm met instrumentaal antwoord in de pauzes, hexatonische bluestoonladder en expressieve blue notes.`,
+        traits: { improvisatie: 72, harmonie: 52, ritmiek: 68, antiphonie: 95 }
+      },
+      {
+        id: `early-jazz`,
+        name: `Early Jazz`,
+        era: `ca. 1915–1929`,
+        origin: `New Orleans (French Quarter)`,
+        meter: `4/4-swing`,
+        bpm: 122,
+        swing: 62,
+        polyrhythm: `none`,
+        timbre: `trumpet`,
+        scaleRoot: 10,
+        scaleType: `mixolydian`,
+        leadsheetId: `ls-early`,
+        desc: `Geboren in de Afro-Amerikaanse gemeenschap van New Orleans uit een kruisbestuiving van ragtime, blues, folk, negrospirituals en gesyncopeerde fanfarekorpsen. Het woord jazz verwees oorspronkelijk naar een zeer energieke dans.`,
+        artists: `Louis Armstrong ("West End Blues", 1928), Sidney Bechet, Joe "King" Oliver; Dixieland-revival via Lu Watters en Turk Murphy.`,
+        mechanics: `Collectieve polyfone improvisatie (kornet, klarinet, trombone samen), banjostijlen, en het vroege swinggevoel met accenten op de afterbeat.`,
+        traits: { improvisatie: 78, harmonie: 56, ritmiek: 74, antiphonie: 82 }
+      },
+      {
+        id: `swing`,
+        name: `Swing`,
+        era: `ca. 1930–1945`,
+        origin: `Kansas City & New York`,
+        meter: `4/4-swing`,
+        bpm: 132,
+        swing: 67,
+        polyrhythm: `none`,
+        timbre: `sax`,
+        scaleRoot: 0,
+        scaleType: `ionian`,
+        leadsheetId: `ls-swing`,
+        desc: `Het commerciële hoogtepunt van de jazz als dansmuziek, gedragen door bigbands van 10 tot 20 musici en gemengde ensembles zoals dat van Benny Goodman en Teddy Wilson. Blazerssecties spelen aantrekkelijke arrangementen in een 8-beat phrase.`,
+        artists: `Duke Ellington ("It Don't Mean a Thing"), Count Basie ("Swingin' the Blues"), Lester Young, Coleman Hawkins, Ella Fitzgerald.`,
+        mechanics: `Triolenfeel (2:1 duurverhouding voor swingende achtsten), vingerknippen en hi-hat op de 2e en 4e tel, vloeiende 4/4-puls en II–V–I harmonie met septiem- en none-akkoorden.`,
+        traits: { improvisatie: 74, harmonie: 72, ritmiek: 86, antiphonie: 84 }
+      },
+      {
+        id: `bebop`,
+        name: `Bebop / Bop`,
+        era: `ca. 1940–1955`,
+        origin: `Minton's Playhouse (NY)`,
+        meter: `4/4-straight`,
+        bpm: 176,
+        swing: 58,
+        polyrhythm: `none`,
+        timbre: `sax`,
+        scaleRoot: 5,
+        scaleType: `chromatic`,
+        leadsheetId: `ls-bebop`,
+        desc: `Ontstaan als niet-dansbare, virtuoze luistermuziek waarin kleine ensembles razendsnel en eigenzinnig experimenteerden. De naam is een onomatopee van het kenmerkende rifje "be-bop".`,
+        artists: `Charlie Parker ("Blues for Alice"), Dizzy Gillespie ("Salt Peanuts"), Thelonious Monk ("Straight, No Chaser"), Max Roach, Kenny Clarke, Charlie Christian.`,
+        mechanics: `Stromende vierledige maat, asymmetrische frasering over oneven maten, voorslagen en chromatiek, walking bass op contrabas en basdrum-"bombs" in vraag-en-antwoord met solisten.`,
+        traits: { improvisatie: 94, harmonie: 92, ritmiek: 90, antiphonie: 78 }
+      },
+      {
+        id: `cool-jazz`,
+        name: `Cool Jazz`,
+        era: `ca. 1949–1960`,
+        origin: `West Coast & New York`,
+        meter: `5/4-32`,
+        bpm: 158,
+        swing: 63,
+        polyrhythm: `none`,
+        timbre: `sax`,
+        scaleRoot: 3,
+        scaleType: `blues-hex`,
+        leadsheetId: `ls-takefive`,
+        desc: `Een ingetogen, subtiele en georganiseerde tegenreactie op de grillige bebop, zoekend naar klankschoonheid, polyfonie en ongewone maatsoorten. Het Dave Brubeck Quartet brak met "Take Five" in 5/4 de gewoonte dat jazz bijna altijd in 4/4 staat.`,
+        artists: `Miles Davis ("Birth of the Cool"), Dave Brubeck Quartet & Paul Desmond ("Take Five", Joe Morello), Chet Baker, Gerry Mulligan, Stan Getz, Rita Reys.`,
+        mechanics: `5/4-maat (3+2: "1-2-3, 1-2") of 3/4, heldere pianovamp met omkering van rollen (drumsolo als hoofdrol), akkoordinstrumentloze Westcoast-polyfonie en modale aanzetten.`,
+        traits: { improvisatie: 80, harmonie: 84, ritmiek: 88, antiphonie: 64 }
+      },
+      {
+        id: `hard-bop`,
+        name: `Hard Bop & Souljazz`,
+        era: `ca. 1955–1968`,
+        origin: `East Coast (New York)`,
+        meter: `4/4-swing`,
+        bpm: 126,
+        swing: 68,
+        polyrhythm: `none`,
+        timbre: `organ`,
+        scaleRoot: 5,
+        scaleType: `blues-hex`,
+        leadsheetId: `ls-hardbop`,
+        desc: `Een extraverte, emotionele New Yorkse reactie op de koele Westcoast-stijl. Hard bop en souljazz herstelden de band met blues en gospel (titels als "Moanin'" en "The Preacher") en brachten een onweerstaanbaar stuwend ritme terug.`,
+        artists: `Clifford Brown ("The Blues Walk"), Art Blakey & the Jazz Messengers, Horace Silver, Cannonball Adderley, Grant Green, George Benson.`,
+        mechanics: `Bluesschema's met uitgebreide tredeciem- en dominantakkoorden, stuwende shufflegroove, Hammondorgel en tenorsaxofoon met repeterende souljazz-riffs.`,
+        traits: { improvisatie: 86, harmonie: 78, ritmiek: 92, antiphonie: 88 }
+      },
+      {
+        id: `modal-jazz`,
+        name: `Modal Jazz`,
+        era: `ca. 1958–1967`,
+        origin: `New York`,
+        meter: `4/4-swing`,
+        bpm: 112,
+        swing: 65,
+        polyrhythm: `none`,
+        timbre: `trumpet`,
+        scaleRoot: 2,
+        scaleType: `dorian`,
+        leadsheetId: `ls-modal`,
+        desc: `In plaats van snelle, dwingende akkoordwisselingen per maat kiest modale jazz voor lang uitgesponnen akkoorden en kerktoonladders (modi). Dit geeft solisten maximale melodische ademruimte en een evenwichtige, zwevende klank.`,
+        artists: `Miles Davis ("Kind of Blue", "All Blues"), John Coltrane ("My Favorite Things"), Bill Evans, Wayne Shorter.`,
+        mechanics: `Dorische, Lydische en Mixolydische kerktoonladders, undeciem-akkoorden (m11) met open kwartstapeling en rustige harmonische pedaaltonen.`,
+        traits: { improvisatie: 90, harmonie: 86, ritmiek: 76, antiphonie: 70 }
+      },
+      {
+        id: `free-jazz`,
+        name: `Free Jazz & Instant Composing`,
+        era: `ca. 1959–heden`,
+        origin: `VS & Nederland (ICP)`,
+        meter: `7/4-43`,
+        bpm: 138,
+        swing: 50,
+        polyrhythm: `5:4`,
+        timbre: `vibes`,
+        scaleRoot: 7,
+        scaleType: `chromatic`,
+        leadsheetId: `ls-free`,
+        desc: `Het verlangen naar maximale vrijheid: vaste akkoordschema's, maatsoorten en voorgeschreven melodieën worden losgelaten. In Nederland kreeg dit een eigen traditie onder de noemer "instant composing".`,
+        artists: `Ornette Coleman ("Free Jazz"), Alice Coltrane, Sun Ra, Eric Dolphy; Nederland: Misha Mengelberg, Willem Breuker, Han Bennink (ICP Orchestra).`,
+        mechanics: `Oneven of vrije puls (7/4), symmetrische spanning zoals het verminderde G°7-akkoord zonder vast rustpunt, grafische partituur-principes en experimentele klankkleuren.`,
+        traits: { improvisatie: 100, harmonie: 95, ritmiek: 94, antiphonie: 90 }
+      },
+      {
+        id: `fusion`,
+        name: `Fusion, Latin & Afrobeat`,
+        era: `ca. 1969–heden`,
+        origin: `Wereldwijd · Nigeria / VS / NL`,
+        meter: `4/4-straight`,
+        bpm: 118,
+        swing: 52,
+        polyrhythm: `4:3`,
+        timbre: `rhodes`,
+        scaleRoot: 4,
+        scaleType: `dorian`,
+        leadsheetId: `ls-fusion`,
+        desc: `Vanaf eind jaren zestig versmolt jazz met rock, funk, soul, latin en West-Afrikaanse muziek. Denk aan Miles Davis' elektrische periode, Herbie Hancocks Headhunters, Cubaanse clave-ritmes en Fela Kuti's krachtige Afrobeat.`,
+        artists: `Miles Davis ("Shhh/Peaceful", "Tutu"), Herbie Hancock ("Actual Proof"), Fela Kuti & Tony Allen (Afrobeat), Nueva Manteca, Wicked Jazz.`,
+        mechanics: `Elektrische piano en basgitaar, syncopische funk-grooves, polyritmische percussielagen (4:3 en clave) en modal/tredeciem-vamps.`,
+        traits: { improvisatie: 84, harmonie: 82, ritmiek: 96, antiphonie: 86 }
+      }
+    ];
+
+    const SCALES = {
+      'pentatonic-minor': {
+        name: `Mineur Pentatonisch`,
+        intervals: [0, 3, 5, 7, 10],
+        labels: [`1`, `♭3`, `4`, `5`, `♭7`],
+        blueIndices: [],
+        desc: `Vijftonige toonladder die de ruggengraat vormt van de West-Afrikaanse muziektraditie (bijv. c–es–f–g–bes in C-mineur). Direct zingbaar en zonder halve-toonsspanning.`
+      },
+      'blues-hex': {
+        name: `Hexatonische Bluestoonladder`,
+        intervals: [0, 3, 5, 6, 7, 10],
+        labels: [`1`, `♭3`, `4`, `♯4/♭5`, `5`, `♭7`],
+        blueIndices: [3, 6, 10],
+        desc: `Mineur pentatoniek uitgebreid met de kenmerkende "blue note" (♯4/♭5, zoals F♯/G♭ in C). De verlaagde terts (♭3), overmatige kwart (♭5) en verlaagde septiem (♭7) geven de onmiskenbare bluesklank.`
+      },
+      'blues-major': {
+        name: `Majeur Bluestoonladder`,
+        intervals: [0, 2, 3, 4, 7, 9],
+        labels: [`1`, `2`, `♭3`, `3`, `5`, `6`],
+        blueIndices: [3],
+        desc: `Zes-tonige majeur-bluesladder waarin de blauwe kleine terts (♭3) direct schuurt tegen de grote terts (3) — kenmerkend voor swing, gospel en hard bop.`
+      },
+      'ionian': {
+        name: `Ionisch (Kerktoonladder I)`,
+        intervals: [0, 2, 4, 5, 7, 9, 11],
+        labels: [`1`, `2`, `3`, `4`, `5`, `6`, `7`],
+        blueIndices: [],
+        desc: `De klassieke majeur-kerktoonladder. Klinkt helder en stabiel over maj7-, maj9- en maj13-akkoorden.`
+      },
+      'dorian': {
+        name: `Dorisch (Kerktoonladder II)`,
+        intervals: [0, 2, 3, 5, 7, 9, 10],
+        labels: [`1`, `2`, `♭3`, `4`, `5`, `6`, `♭7`],
+        blueIndices: [],
+        desc: `Dé signatuurladder van modale jazz (o.a. Miles Davis' Kind of Blue). Het is een mineurladder met een verhoogde zesde trap (6), ideaal over m7- en m11-akkoorden.`
+      },
+      'phrygian': {
+        name: `Frygisch (Kerktoonladder III)`,
+        intervals: [0, 1, 3, 5, 7, 8, 10],
+        labels: [`1`, `♭2`, `♭3`, `4`, `5`, `♭6`, `♭7`],
+        blueIndices: [1],
+        desc: `Kerktoonladder met een halve toonafstand direct boven de grondtoon (♭2). Geeft een donkere, Spaans-getinte spanning.`
+      },
+      'lydian': {
+        name: `Lydisch (Kerktoonladder IV)`,
+        intervals: [0, 2, 4, 6, 7, 9, 11],
+        labels: [`1`, `2`, `3`, `♯4`, `5`, `6`, `7`],
+        blueIndices: [6],
+        desc: `Majeurladder met verhoogde kwart (♯4 / ♯11). Vermijdt de botsing op de 4e trap en geeft een open, dromerige klank op maj7♯11.`
+      },
+      'mixolydian': {
+        name: `Mixolydisch (Kerktoonladder V)`,
+        intervals: [0, 2, 4, 5, 7, 9, 10],
+        labels: [`1`, `2`, `3`, `4`, `5`, `6`, `♭7`],
+        blueIndices: [],
+        desc: `Majeurladder met kleine septiem (♭7). De natuurlijke basis voor dominant-akkoorden (7, 9, 13) in blues, swing en hard bop.`
+      },
+      'aeolian': {
+        name: `Eolisch (Kerktoonladder VI)`,
+        intervals: [0, 2, 3, 5, 7, 8, 10],
+        labels: [`1`, `2`, `♭3`, `4`, `5`, `♭6`, `♭7`],
+        blueIndices: [],
+        desc: `Natuurlijk mineur met een melancholische kleine sext (♭6). Veel gebruikt in jazzballads en mineur-standards.`
+      },
+      'locrian': {
+        name: `Lokrisch (Kerktoonladder VII)`,
+        intervals: [0, 1, 3, 5, 6, 8, 10],
+        labels: [`1`, `♭2`, `♭3`, `4`, `♭5`, `♭6`, `♭7`],
+        blueIndices: [6],
+        desc: `Halfverminderde kerktoonladder met ♭2 en ♭5, onmisbaar als voorbereiding op mineur II–V–I cadensen (m7♭5).`
+      },
+      'chromatic': {
+        name: `Chromatisch (12 halve tonen)`,
+        intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        labels: [`1`, `♭2`, `2`, `♭3`, `3`, `4`, `♯4`, `5`, `♭6`, `6`, `♭7`, `7`],
+        blueIndices: [1, 3, 6, 8, 10],
+        desc: `Alle 12 halve tonen binnen het octaaf. In bebop gebruikt voor razendsnelle voorslagen en doorlopende lijnen; in "Night and Day" als dalende chromatische baslijn.`
+      }
+    };
+
+    const CHORD_QUALITIES = {
+      triad:    { suffix: ``,       name: `Majeur drieklank (kaal)`, intervals: [0, 4, 7],           role: [`1`, `3`, `5`], note: `In de jazz zijn kale drieklanken een hoge uitzondering; bijna elk akkoord wordt verrijkt met minstens een septiem.` },
+      maj7:     { suffix: `maj7`,   name: `Majeur Septiem`,          intervals: [0, 4, 7, 11],       role: [`1`, `3`, `5`, `7`], note: `Warme, heldere rusttoon met grote septiem (7). Zoals het C♭maj7 (= Bmaj7) aan het begin van Cole Porters Night and Day.` },
+      m7:       { suffix: `m7`,     name: `Mineur Septiem`,          intervals: [0, 3, 7, 10],       role: [`1`, `♭3`, `5`, `♭7`], note: `De bouwsteen voor de II-trap en voor vamps zoals E♭m7 – B♭m7 in Take Five.` },
+      '7':      { suffix: `7`,      name: `Dominant Septiem`,        intervals: [0, 4, 7, 10],       role: [`1`, `3`, `5`, `♭7`], note: `De spanningzoekende tritonus (3 en ♭7) drijft zowel de 12-maten blues als elke V–I-oplossing aan.` },
+      dim7:     { suffix: `°7`,     name: `Verminderd Septiem`,      intervals: [0, 3, 6, 9],        role: [`1`, `♭3`, `♭5`, `𝄫7`], note: `Volledig symmetrisch opgebouwd uit kleine tertsen (bijv. G–B♭–D♭–E): elke toon kan als grondtoon worden gehoord, zonder vast rustpunt.` },
+      maj9:     { suffix: `maj9`,   name: `Majeur None`,             intervals: [0, 4, 7, 11, 14],   role: [`1`, `3`, `5`, `7`, `9`], note: `De 9e toon voegt een glinsterende, moderne jazzkleur toe boven het maj7-akkoord.` },
+      m9:       { suffix: `m9`,     name: `Mineur None`,             intervals: [0, 3, 7, 10, 14],   role: [`1`, `♭3`, `5`, `♭7`, `9`], note: `Zacht en vloeiend mineurakkoord, geliefd op de II-trap in swing, bebop en cool jazz.` },
+      '9':      { suffix: `9`,      name: `Dominant None`,           intervals: [0, 4, 7, 10, 14],   role: [`1`, `3`, `5`, `♭7`, `9`], note: `Klassieke blues- en funkdominant (zoals in James Brown/Afrobeat en hard bop).` },
+      m11:      { suffix: `m11`,    name: `Mineur Undeciem`,         intervals: [0, 3, 7, 10, 14, 17], role: [`1`, `♭3`, `5`, `♭7`, `9`, `11`], note: `Klinkt open en zwevend in modale jazz en fusion (zoals Em11 of Dm11 op een Dorische toonladder).` },
+      maj7s11:  { suffix: `maj7♯11`,name: `Lydisch Undeciem`,        intervals: [0, 4, 7, 11, 14, 18], role: [`1`, `3`, `5`, `7`, `9`, `♯11`], note: `De verhoogde undeciem (♯11) kleurt dit slotakkoord naar de Lydische kerktoonladder.` },
+      '13':     { suffix: `13`,     name: `Dominant Tredeciem`,      intervals: [0, 4, 7, 10, 14, 21], role: [`1`, `3`, `5`, `♭7`, `9`, `13`], note: `Rijke Bigband- en Bebop-dominant: de tredeciem (13 = grote sext bovenin) geeft krachtige stuwkracht naar I.` },
+      maj13:    { suffix: `maj13`,  name: `Majeur Tredeciem`,        intervals: [0, 4, 7, 11, 14, 21], role: [`1`, `3`, `5`, `7`, `9`, `13`], note: `Weelderig slotakkoord dat bijna de volledige Ionische ladder samenvat.` }
+    };
+
+    const LEADSHEETS = [
+      {
+        id: `ls-afro`,
+        title: `West-Afrikaanse Vraag & Antwoord`,
+        subtitle: `Pentatonische antifonie + 3:2 hemiola`,
+        formLabel: `4 maten · Antifonie`,
+        meter: `4/4-straight`,
+        bpm: 108,
+        swing: 54,
+        bars: [
+          { chord: `Cm7`, root: 0, quality: `m7`, notes: [60, 63, 65, 67], role: `Vraag` },
+          { chord: `Fm7`, root: 5, quality: `m7`, notes: [65, 63, 60, 58], role: `Vraag` },
+          { chord: `Cm7`, root: 0, quality: `m7`, notes: [67, 65, 63, 60], role: `Antwoord` },
+          { chord: `G7`,  root: 7, quality: `7`,  notes: [62, 63, 65, 60], role: `Antwoord` }
+        ],
+        tips: `Luister naar hoe maat 1–2 een oproep vormen en maat 3–4 het koorantwoord. Zet "Polyritmiek 3 tegen 2" en "Antifonie" aan om te horen hoe musici de leegtes opvullen terwijl er ruimte blijft voor anderen.`,
+        tags: [`Pentatonisch C`, `Antifonie`, `Tegenritme 3:2`, `Tama`]
+      },
+      {
+        id: `ls-ragtime`,
+        title: `Honky Tonk Syncope (Ragtime)`,
+        subtitle: `Rechte maat met gesyncopeerde melodie`,
+        formLabel: `4 maten · Stride / Rag`,
+        meter: `4/4-straight`,
+        bpm: 104,
+        swing: 50,
+        bars: [
+          { chord: `C`,   root: 0, quality: `triad`, notes: [64, 67, 72, 69], role: `Thema A` },
+          { chord: `F`,   root: 5, quality: `triad`, notes: [65, 69, 72, 67], role: `Thema A` },
+          { chord: `G7`,  root: 7, quality: `7`,     notes: [67, 65, 62, 64], role: `Wending` },
+          { chord: `C`,   root: 0, quality: `triad`, notes: [60, 64, 67, 72], role: `Slot` }
+        ],
+        tips: `Klassieke ragtime gebruikt geen improvisatie en een rechte 1:1-onderverdeling (50% swing). De rechterhand speelt gesyncopeerde accenten terwijl de linkerhand de hartslag bewaakt.`,
+        tags: [`Scott Joplin`, `Rechte 1:1 timing`, `Syncopatie`]
+      },
+      {
+        id: `ls-blues`,
+        title: `12-Maten Blues (AAB-kern)`,
+        subtitle: `Hexatonische bluestoonladder & blue notes`,
+        formLabel: `4 maten · Blues AAB`,
+        meter: `4/4-swing`,
+        bpm: 88,
+        swing: 66,
+        bars: [
+          { chord: `C7`,  root: 0, quality: `7`,  notes: [60, 63, 65, 66], role: `Vraag (A)` },
+          { chord: `F7`,  root: 5, quality: `7`,  notes: [65, 66, 67, 63], role: `Antwoord` },
+          { chord: `C9`,  root: 0, quality: `9`,  notes: [67, 66, 65, 63], role: `Herhaling (A)` },
+          { chord: `G13`, root: 7, quality: `13`, notes: [65, 64, 62, 60], role: `Turnaround (B)` }
+        ],
+        tips: `Let op de F♯/G♭ (de blue note ♭5 in C) in maat 1 en 2! In een AAB-blues zingt of speelt de solist eerst een korte frase (2 maten) en vult het instrument daarna de rustruimte op.`,
+        tags: [`Hexatonisch C`, `Blue note ♭5`, `AAB-vorm`, `I7–IV7–V7`]
+      },
+      {
+        id: `ls-early`,
+        title: `French Quarter Paradeswing`,
+        subtitle: `New Orleans collectieve polyfonie`,
+        formLabel: `4 maten · Early Jazz`,
+        meter: `4/4-swing`,
+        bpm: 122,
+        swing: 62,
+        bars: [
+          { chord: `B♭7`,  root: 10, quality: `7`,    notes: [70, 72, 74, 77], role: `Lead` },
+          { chord: `E♭7`,  root: 3,  quality: `7`,    notes: [75, 74, 72, 70], role: `Respons` },
+          { chord: `B♭maj7`,root: 10,quality: `maj7`, notes: [74, 72, 70, 69], role: `Polyfonie` },
+          { chord: `F13`,  root: 5,  quality: `13`,   notes: [72, 70, 69, 70], role: `Cadens` }
+        ],
+        tips: `In New Orleans speelden kornet, klarinet en trombone tegelijk eigen melodielijnen (polyfonie). Probeer op tel 2 en 4 licht mee te knippen op de afterbeat.`,
+        tags: [`B♭ Mixolydisch`, `Polyfonie`, `Afterbeat 2 & 4`]
+      },
+      {
+        id: `ls-swing`,
+        title: `Bigband II–V–I Swingstandard`,
+        subtitle: `Triolenfeel (2:1) & 8-beat phrase`,
+        formLabel: `4 maten · II–V–I–VI`,
+        meter: `4/4-swing`,
+        bpm: 132,
+        swing: 67,
+        bars: [
+          { chord: `Dm9`,   root: 2, quality: `m9`,   notes: [65, 69, 72, 76], role: `II-trap` },
+          { chord: `G13`,   root: 7, quality: `13`,   notes: [74, 71, 69, 65], role: `V-spanning` },
+          { chord: `Cmaj9`, root: 0, quality: `maj9`, notes: [64, 67, 71, 74], role: `I-rust` },
+          { chord: `A7`,    root: 9, quality: `7`,    notes: [73, 72, 69, 67], role: `Turnaround` }
+        ],
+        tips: `Tel mee als danser of speler in een zin van 8 tellen (2 maten = 1 zin). Voel tel 1 als het begin of einde van een zin, en leg de vingerknip-swing op tel 2 en tel 4 (2:1 triolenfeel).`,
+        tags: [`Triolenfeel 2:1`, `Dm9 → G13 → Cmaj9`, `8-beat zin`]
+      },
+      {
+        id: `ls-bebop`,
+        title: `Minton's Playhouse Bop-lijn`,
+        subtitle: `Voorslagen, chromatiek & walking bass`,
+        formLabel: `4 maten · Bebop`,
+        meter: `4/4-straight`,
+        bpm: 176,
+        swing: 58,
+        bars: [
+          { chord: `Gm9`,   root: 7, quality: `m9`,   notes: [70, 71, 72, 74], role: `Asymmetrisch` },
+          { chord: `C13`,   root: 0, quality: `13`,   notes: [76, 75, 74, 70], role: `Chromatisch` },
+          { chord: `Fmaj9`, root: 5, quality: `maj9`, notes: [69, 68, 67, 65], role: `Voorslag` },
+          { chord: `D7`,    root: 2, quality: `7`,    notes: [66, 69, 72, 75], role: `Dropping bombs` }
+        ],
+        tips: `Bebopmusici zoals Charlie Parker en Charlie Christian fraseren asymmetrisch over maatstrepen heen en versieren akkoordtonen met halve-toonvoorslagen (chromatiek). De contrabas loopt constant 4 kwartnoten per maat.`,
+        tags: [`Chromatisch`, `Walking bass`, `Asymmetrische frasering`]
+      },
+      {
+        id: `ls-takefive`,
+        title: `5/4 Cool Jazz ("Take Five"-model)`,
+        subtitle: `E♭ mineur vamp in 3 + 2 maatsoort`,
+        formLabel: `4 maten · 5/4 (3+2)`,
+        meter: `5/4-32`,
+        bpm: 158,
+        swing: 63,
+        bars: [
+          { chord: `E♭m7`,  root: 3,  quality: `m7`, notes: [63, 66, 68, 70, 73], role: `3 + 2 vamp` },
+          { chord: `B♭m7`,  root: 10, quality: `m7`, notes: [70, 68, 66, 65, 63], role: `3 + 2 vamp` },
+          { chord: `E♭m7`,  root: 3,  quality: `m7`, notes: [63, 66, 69, 68, 66], role: `Blue note A` },
+          { chord: `B♭m7`,  root: 10, quality: `m7`, notes: [65, 66, 68, 70, 63], role: `ABA-vamp` }
+        ],
+        tips: `Tel de 5/4-maat als "1-2-3, 1-2" (S-w-w-S-w) met een duidelijk anker op tel 1 en tel 4. Net als bij Dave Brubeck en Paul Desmond klinkt de melodie op de E♭-bluestoonladder over een herhalende pianovamp.`,
+        tags: [`5/4 (3+2)`, `E♭m7 – B♭m7`, `Bluestoonladder`, `Joe Morello groove`]
+      },
+      {
+        id: `ls-hardbop`,
+        title: `Hard Bop & Gospel Shuffle`,
+        subtitle: `Souljazz groove met tredeciem-spanning`,
+        formLabel: `4 maten · Hard Bop`,
+        meter: `4/4-swing`,
+        bpm: 126,
+        swing: 68,
+        bars: [
+          { chord: `F7`,   root: 5,  quality: `7`,  notes: [65, 68, 70, 71], role: `Gospel oproep` },
+          { chord: `B♭9`,  root: 10, quality: `9`,  notes: [72, 70, 68, 65], role: `Shuffle` },
+          { chord: `F13`,  root: 5,  quality: `13`, notes: [69, 71, 72, 75], role: `Riff` },
+          { chord: `C13`,  root: 0,  quality: `13`, notes: [70, 69, 67, 65], role: `Dominant` }
+        ],
+        tips: `Hard bop brengt de kerkelijke gospel-energie en stuwend shuffleritme terug naar het jazzpodium. Probeer eens over te schakelen naar het Hammondorgel voor een echte souljazz-klankkleur.`,
+        tags: [`F Bluestoonladder`, `Shuffle 68%`, `Tredeciem`, `Gospel-link`]
+      },
+      {
+        id: `ls-modal`,
+        title: `Modale Verkenning (Dorisch)`,
+        subtitle: `Lang uitgesponnen Dm11 zonder haast`,
+        formLabel: `4 maten · Modaal`,
+        meter: `4/4-swing`,
+        bpm: 112,
+        swing: 65,
+        bars: [
+          { chord: `Dm11`,   root: 2, quality: `m11`, notes: [62, 65, 69, 72], role: `Dorisch` },
+          { chord: `Dm11`,   root: 2, quality: `m11`, notes: [74, 72, 69, 67], role: `Ruimte` },
+          { chord: `E♭m11`,  root: 3, quality: `m11`, notes: [63, 66, 70, 73], role: `Kleurwissel` },
+          { chord: `Dm11`,   root: 2, quality: `m11`, notes: [71, 69, 67, 62], role: `Terugkeer` }
+        ],
+        tips: `In modale jazz verlaat je snelle akkoordschema's en improviseer je vanuit één kerktoonladder (D-Dorisch: D E F G A B C). Let op hoe de B-noot (de grote sext) het Dorische karakter bepaalt.`,
+        tags: [`D Dorisch`, `Undeciem m11`, `Miles Davis`, `Ruimtelijk`]
+      },
+      {
+        id: `ls-nightandday`,
+        title: `Cole Porter Chromatiek ("Night and Day")`,
+        subtitle: `Halve-toonsspanning C♭maj7 → B♭7 → E♭maj7`,
+        formLabel: `4 maten · Analyse John Valk`,
+        meter: `4/4-swing`,
+        bpm: 116,
+        swing: 64,
+        bars: [
+          { chord: `C♭maj7`, root: 11, quality: `maj7`, notes: [70, 70, 70, 70], role: `B tegen B♭` },
+          { chord: `B♭7`,    root: 10, quality: `7`,    notes: [70, 70, 70, 68], role: `Oplossing` },
+          { chord: `E♭maj7`, root: 3,  quality: `maj7`, notes: [67, 67, 67, 67], role: `Ontspanning` },
+          { chord: `G°7`,    root: 7,  quality: `dim7`, notes: [66, 67, 70, 73], role: `Symmetrie` }
+        ],
+        tips: `In "Night and Day" botst de bastoon B/C♭ op een halve toonafstand wrang met de melodienoot B♭ — maar door de chromatisch dalende baslijn (B → B♭ → E♭) lost deze dissonant natuurlijk op.`,
+        tags: [`C♭maj7 (=Bmaj7)`, `Chromatische bas`, `Dissonant → Oplossing`, `G°7`]
+      },
+      {
+        id: `ls-free`,
+        title: `Free Jazz & Symmetrisch G°7`,
+        subtitle: `7/4 (4+3) · Zonder vast rustpunt`,
+        formLabel: `4 maten · 7/4 Instant Composing`,
+        meter: `7/4-43`,
+        bpm: 138,
+        swing: 50,
+        bars: [
+          { chord: `G°7`,       root: 7, quality: `dim7`,    notes: [67, 70, 73, 76, 66, 71, 68], role: `Symmetrisch` },
+          { chord: `Fmaj7♯11`,  root: 5, quality: `maj7s11`, notes: [65, 71, 72, 76, 74, 69, 64], role: `Lydisch vrij` },
+          { chord: `G°7`,       root: 7, quality: `dim7`,    notes: [76, 73, 70, 67, 66, 72, 75], role: `Kwarttoon-echo` },
+          { chord: `Cmaj13`,    root: 0, quality: `maj13`,   notes: [60, 66, 71, 74, 69, 64, 72], role: `Open slot` }
+        ],
+        tips: `Het verminderde septiemakkoord G°7 (G–B♭–D♭–E) is symmetrisch en kent geen vast rustpunt. In free jazz en instant composing speelt de muzikant los van vaste schema's in een oneven 7/4 (4+3) puls.`,
+        tags: [`7/4 (4+3)`, `G°7 + F♯ leidtoon`, `Instant Composing`, `5:4 polypuls`]
+      },
+      {
+        id: `ls-fusion`,
+        title: `Afrobeat & Jazz Fusion Groove`,
+        subtitle: `Elektrische piano, clave & 4:3 polyritmiek`,
+        formLabel: `4 maten · Fusion / Afrobeat`,
+        meter: `4/4-straight`,
+        bpm: 118,
+        swing: 52,
+        bars: [
+          { chord: `Em11`, root: 4,  quality: `m11`, notes: [64, 67, 71, 74], role: `Vamp I` },
+          { chord: `A13`,  root: 9,  quality: `13`,  notes: [73, 71, 69, 67], role: `Vamp IV` },
+          { chord: `Em11`, root: 4,  quality: `m11`, notes: [76, 74, 71, 69], role: `Afrobeat` },
+          { chord: `B9`,   root: 11, quality: `9`,   notes: [75, 73, 71, 67], role: `Turnaround` }
+        ],
+        tips: `Geïnspireerd door Herbie Hancock's Headhunters en Fela Kuti & Tony Allen. Zet de 4:3-polyritmiek aan en kies "Elektrische Piano" voor het authentieke fusion-karakter.`,
+        tags: [`E Dorisch`, `Rhodes & Basgitaar`, `Polyritmiek 4:3`, `Afrobeat`]
+      }
+    ];
+
+    const TIMBRES = {
+      sax:     { name: `Tenorsaxofoon`, wave: `sawtooth`, harm: `square`, note: `Warme riet-boventonen met ademvibrato` },
+      trumpet: { name: `Cool Trompet`, wave: `sawtooth`, harm: `triangle`, note: `Zachte koper-aanzet, ingehouden boventonen` },
+      piano:   { name: `Akoestische Jazzpiano`, wave: `triangle`, harm: `sine`, note: `Snelle hamertik met heldere octaaf-boventonen` },
+      rhodes:  { name: `Elektrische Piano`, wave: `sine`, harm: `triangle`, note: `Klokheldere aanslag met warme tremolo-body` },
+      vibes:   { name: `Vibrafoon`, wave: `sine`, harm: `sine`, note: `Zuivere metaalklank met 4e boventoon-glans` },
+      organ:   { name: `Hammondorgel`, wave: `sine`, harm: `sawtooth`, note: `Additieve trekregisters voor volle souljazz` },
+      guitar:  { name: `Jazzgitaar`, wave: `triangle`, harm: `sawtooth`, note: `Warme duim-aanslag met snelle demping` },
+      tama:    { name: `West-Afrikaanse Tama`, wave: `sine`, harm: `triangle`, note: `Spanningsgestuurde toonbuiging (talking drum)` }
+    };
+
+    const METERS = {
+      '4/4-swing':    { beats: 4, label: `4/4`, accents: [1, 3], hints: [`Zin 1`, `Knip 2`, `Tel 3`, `Knip 4`], desc: `4/4 Swing (accent 2 & 4)` },
+      '4/4-straight': { beats: 4, label: `4/4`, accents: [0, 2], hints: [`Tel 1`, `Tel 2`, `Tel 3`, `Tel 4`], desc: `4/4 Recht` },
+      '5/4-32':       { beats: 5, label: `5/4`, accents: [0, 3], hints: [`1 (S)`, `2 (w)`, `3 (w)`, `1 (S)`, `2 (w)`], desc: `5/4 (3 + 2)` },
+      '5/4-23':       { beats: 5, label: `5/4`, accents: [0, 2], hints: [`1 (S)`, `2 (w)`, `1 (S)`, `2 (w)`, `3 (w)`], desc: `5/4 (2 + 3)` },
+      '7/4-43':       { beats: 7, label: `7/4`, accents: [0, 4], hints: [`1`, `2`, `3`, `4`, `1`, `2`, `3`], desc: `7/4 (4 + 3)` },
+      '3/4':          { beats: 3, label: `3/4`, accents: [0],    hints: [`1 (S)`, `2`, `3`], desc: `3/4 Jazzwals` }
+    };
+
+    const HARMONIC_PRESETS = {
+      '251': [
+        { root: 2, quality: `m9`, label: `Dm9` },
+        { root: 7, quality: `13`, label: `G13` },
+        { root: 0, quality: `maj9`, label: `Cmaj9` },
+        { root: 9, quality: `7`, label: `A7` }
+      ],
+      'nightandday': [
+        { root: 11, quality: `maj7`, label: `C♭maj7` },
+        { root: 10, quality: `7`, label: `B♭7` },
+        { root: 3,  quality: `maj7`, label: `E♭maj7` },
+        { root: 3,  quality: `m7`, label: `E♭m7` }
+      ],
+      'blues': [
+        { root: 0, quality: `7`, label: `C7` },
+        { root: 5, quality: `7`, label: `F7` },
+        { root: 0, quality: `9`, label: `C9` },
+        { root: 7, quality: `13`, label: `G13` }
+      ],
+      'diminished': [
+        { root: 7, quality: `dim7`, label: `G°7` },
+        { root: 6, quality: `7`, label: `F♯7` },
+        { root: 7, quality: `m9`, label: `Gm9` },
+        { root: 0, quality: `13`, label: `C13` }
+      ],
+      'takefive': [
+        { root: 3,  quality: `m7`, label: `E♭m7` },
+        { root: 10, quality: `m7`, label: `B♭m7` },
+        { root: 3,  quality: `m7`, label: `E♭m7` },
+        { root: 10, quality: `m7`, label: `B♭m7` }
+      ]
+    };
+
+    // =========================================================================
+    // 2. APPLICATIE-STATUS
+    // =========================================================================
+    const DEFAULT_STATE = {
+      activeStyleId: `swing`,
+      leadsheetId: `ls-swing`,
+      meterKey: `4/4-swing`,
+      bpm: 132,
+      swingRatio: 67,
+      antiphonyMode: `off`,
+      polyrhythm: `none`,
+      timbre: `sax`,
+      timbreParams: { cutoff: 2400, harmonics: 55, vibrato: 28, reverb: 30 },
+      scaleRoot: 2,
+      scaleType: `dorian`,
+      customChord: { root: 7, quality: `13`, voicing: `open` },
+      progression: [
+        { root: 2, quality: `m9`, label: `Dm9` },
+        { root: 7, quality: `13`, label: `G13` },
+        { root: 0, quality: `maj9`, label: `Cmaj9` },
+        { root: 9, quality: `7`, label: `A7` }
+      ],
+      selectedSlot: 0,
+      userNotes: {}
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let isPlaying = false;
+    let schedulerTimer = null;
+    let nextSubBeatTime = 0;
+    let currentBar = 0;
+    let currentBeat = 0;
+    let currentSubBeat = 0; // 0 = downbeat, 1 = offbeat eighth
+    let polyPhaseTimers = [];
+    let activeChordMidi = [];
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTHESIS ENGINE
+    // =========================================================================
+    let audioCtx = null;
+    let masterGain = null;
+    let analyserNode = null;
+    let delayNode = null;
+    let delayFeedback = null;
+    let delayWet = null;
+    let noiseBuffer = null;
+
+    function ensureAudioContext() {
+      if (audioCtx) {
+        if (audioCtx.state === `suspended` && typeof audioCtx.resume === `function`) {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      try {
+        audioCtx = new Ctx();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.72;
+
+        analyserNode = audioCtx.createAnalyser();
+        if (analyserNode) analyserNode.fftSize = 1024;
+
+        // Club reverb via stereo-style feedback delay
+        delayNode = audioCtx.createDelay(1.0);
+        delayNode.delayTime.value = 0.14;
+        delayFeedback = audioCtx.createGain();
+        delayFeedback.gain.value = 0.28;
+        delayWet = audioCtx.createGain();
+        delayWet.gain.value = (appState.timbreParams.reverb || 30) / 100 * 0.45;
+
+        masterGain.connect(analyserNode);
+        analyserNode.connect(audioCtx.destination);
+
+        masterGain.connect(delayNode);
+        delayNode.connect(delayFeedback);
+        delayFeedback.connect(delayNode);
+        delayNode.connect(delayWet);
+        delayWet.connect(audioCtx.destination);
+
+        // Pre-compute white noise buffer for drums
+        const sr = audioCtx.sampleRate || 44100;
+        noiseBuffer = audioCtx.createBuffer(1, sr * 0.5, sr);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+      } catch (e) {
+        audioCtx = null;
+      }
+      return audioCtx;
+    }
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function playInstrumentNote(midi, duration, when, velocity, overrideTimbre) {
+      const ctx = ensureAudioContext();
+      if (!ctx || !masterGain) return;
+      const t = when !== undefined ? when : ctx.currentTime;
+      const dur = Math.max(0.06, duration || 0.35);
+      const vel = Math.min(1, Math.max(0.05, velocity || 0.55));
+      const timbreId = overrideTimbre || appState.timbre;
+      const cfg = TIMBRES[timbreId] || TIMBRES.sax;
+      const freq = midiToFreq(midi);
+
+      try {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+
+        osc1.type = cfg.wave;
+        osc2.type = cfg.harm;
+        osc1.frequency.setValueAtTime(freq, t);
+
+        const harmRatio = (appState.timbreParams.harmonics || 50) / 100;
+        if (timbreId === `vibes`) {
+          osc2.frequency.setValueAtTime(freq * 4, t);
+        } else if (timbreId === `organ`) {
+          osc2.frequency.setValueAtTime(freq * 2, t);
+        } else if (timbreId === `rhodes`) {
+          osc2.frequency.setValueAtTime(freq * 3, t);
+        } else {
+          osc2.frequency.setValueAtTime(freq * 2, t);
+        }
+
+        // Talking drum inflection
+        if (timbreId === `tama`) {
+          osc1.frequency.setValueAtTime(freq * 1.45, t);
+          osc1.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.85), t + Math.min(0.18, dur));
+        }
+
+        // Vibrato
+        const vibDepth = (appState.timbreParams.vibrato || 0) / 100;
+        if (vibDepth > 0.02 && (timbreId === `sax` || timbreId === `trumpet` || timbreId === `vibes` || timbreId === `organ`)) {
+          const lfo = ctx.createOscillator();
+          const lfoGain = ctx.createGain();
+          lfo.frequency.setValueAtTime(timbreId === `vibes` ? 6.0 : 5.2, t);
+          lfoGain.gain.setValueAtTime(freq * 0.014 * vibDepth, t);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc1.frequency);
+          lfo.start(t);
+          lfo.stop(t + dur + 0.08);
+        }
+
+        const cutoff = Number(appState.timbreParams.cutoff) || 2400;
+        filter.type = `lowpass`;
+        filter.Q.value = timbreId === `sax` || timbreId === `trumpet` ? 2.4 : 1.0;
+
+        let attack = 0.015;
+        let peakGain = vel * 0.28;
+        if (timbreId === `sax`) { attack = 0.04; }
+        else if (timbreId === `trumpet`) { attack = 0.03; }
+        else if (timbreId === `piano` || timbreId === `guitar` || timbreId === `vibes`) { attack = 0.006; }
+
+        filter.frequency.setValueAtTime(Math.min(8000, cutoff * (timbreId === `trumpet` ? 1.5 : 1.2)), t);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(250, cutoff * 0.65), t + dur);
+
+        const osc2Gain = ctx.createGain();
+        osc2Gain.gain.setValueAtTime(0.05 + harmRatio * 0.32, t);
+        if (timbreId === `rhodes` || timbreId === `vibes`) {
+          osc2Gain.gain.exponentialRampToValueAtTime(0.001, t + Math.min(0.14, dur));
+        }
+
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(peakGain, t + attack);
+        if (timbreId === `organ` || timbreId === `sax` || timbreId === `trumpet`) {
+          env.gain.setValueAtTime(peakGain * 0.85, t + Math.max(attack + 0.01, dur * 0.75));
+          env.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.06);
+        } else {
+          env.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.08);
+        }
+
+        osc1.connect(filter);
+        osc2.connect(osc2Gain);
+        osc2Gain.connect(filter);
+        filter.connect(env);
+        env.connect(masterGain);
+
+        osc1.start(t);
+        osc2.start(t);
+        osc1.stop(t + dur + 0.1);
+        osc2.stop(t + dur + 0.1);
+      } catch (e) {}
+    }
+
+    function playBassNote(midi, duration, when) {
+      const ctx = ensureAudioContext();
+      if (!ctx || !masterGain) return;
+      const t = when !== undefined ? when : ctx.currentTime;
+      const dur = Math.max(0.08, duration || 0.3);
+      try {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+        osc.type = appState.activeStyleId === `fusion` ? `sawtooth` : `triangle`;
+        osc.frequency.setValueAtTime(midiToFreq(midi), t);
+        filter.type = `lowpass`;
+        filter.frequency.setValueAtTime(appState.activeStyleId === `fusion` ? 950 : 520, t);
+        filter.frequency.exponentialRampToValueAtTime(160, t + dur);
+        env.gain.setValueAtTime(0.0001, t);
+        env.gain.linearRampToValueAtTime(0.32, t + 0.012);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(filter);
+        filter.connect(env);
+        env.connect(masterGain);
+        osc.start(t);
+        osc.stop(t + dur + 0.05);
+      } catch (e) {}
+    }
+
+    function playDrumHit(type, when, gainScale) {
+      const ctx = ensureAudioContext();
+      if (!ctx || !masterGain) return;
+      const t = when !== undefined ? when : ctx.currentTime;
+      const scale = gainScale || 1;
+      try {
+        if (type === `kick` || type === `bomb`) {
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = `sine`;
+          osc.frequency.setValueAtTime(type === `bomb` ? 135 : 105, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.14);
+          env.gain.setValueAtTime((type === `bomb` ? 0.38 : 0.24) * scale, t);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+          osc.connect(env);
+          env.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.2);
+        } else if (type === `ride` || type === `hihat`) {
+          if (!noiseBuffer) return;
+          const src = ctx.createBufferSource();
+          src.buffer = noiseBuffer;
+          const bp = ctx.createBiquadFilter();
+          bp.type = type === `hihat` ? `highpass` : `bandpass`;
+          bp.frequency.setValueAtTime(type === `hihat` ? 6800 : 8400, t);
+          bp.Q.value = type === `hihat` ? 1.5 : 3.2;
+          const env = ctx.createGain();
+          const d = type === `hihat` ? 0.045 : 0.11;
+          env.gain.setValueAtTime((type === `hihat` ? 0.14 : 0.09) * scale, t);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + d);
+          src.connect(bp);
+          bp.connect(env);
+          env.connect(masterGain);
+          src.start(t);
+          src.stop(t + d + 0.02);
+        } else if (type === `tama-high` || type === `tama-low`) {
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = `triangle`;
+          const fStart = type === `tama-high` ? 390 : 210;
+          const fEnd = type === `tama-high` ? 260 : 125;
+          osc.frequency.setValueAtTime(fStart, t);
+          osc.frequency.exponentialRampToValueAtTime(fEnd, t + 0.11);
+          env.gain.setValueAtTime(0.24 * scale, t);
+          env.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+          osc.connect(env);
+          env.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        }
+      } catch (e) {}
+    }
+
+    function playChordVoicing(midiNotes, duration, when, timbreId) {
+      midiNotes.forEach((m) => {
+        playInstrumentNote(m, duration, when, 0.24, timbreId || `piano`);
+      });
+    }
+
+    // =========================================================================
+    // 4. HARMONIE & AKKOORD-BEREKENING
+    // =========================================================================
+    function buildChordMidi(rootIdx, qualityKey, voicingMode) {
+      const q = CHORD_QUALITIES[qualityKey] || CHORD_QUALITIES['7'];
+      const baseMidi = 48 + rootIdx; // C3..B3
+      if (voicingMode === `closed`) {
+        return q.intervals.map((iv) => baseMidi + iv);
+      }
+      if (voicingMode === `chromatic`) {
+        // Bass + upper chromatic/tense extension (Night and Day flavor)
+        const arr = [36 + rootIdx];
+        q.intervals.forEach((iv, idx) => {
+          if (idx > 0) arr.push(48 + rootIdx + iv);
+        });
+        return arr;
+      }
+      // Open jazz voicing: root in bass, 3rd, 7th, 9th/13th spread cleanly
+      const notes = [36 + rootIdx];
+      q.intervals.forEach((iv, idx) => {
+        if (idx === 0) return;
+        let shifted = baseMidi + 12 + iv;
+        if (iv >= 14) shifted = baseMidi + 12 + iv;
+        else if (idx === 2 && q.intervals.length > 3) shifted = baseMidi + iv; // keep 5th lower or omit
+        notes.push(shifted);
+      });
+      return notes;
+    }
+
+    function getNoteName(midi) {
+      return NOTE_NAMES_FLAT[((midi % 12) + 12) % 12];
+    }
+
+    function updateCustomChord() {
+      const rootEl = document.getElementById(`select-chord-root`);
+      const qualEl = document.getElementById(`select-chord-quality`);
+      const voicEl = document.getElementById(`select-voicing`);
+      if (!rootEl || !qualEl || !voicEl) return;
+
+      appState.customChord = {
+        root: Number(rootEl.value),
+        quality: qualEl.value,
+        voicing: voicEl.value
+      };
+
+      const q = CHORD_QUALITIES[appState.customChord.quality] || CHORD_QUALITIES['7'];
+      const rootName = NOTE_NAMES_FLAT[appState.customChord.root];
+      const symbol = `${rootName}${q.suffix}`;
+      const midiNotes = buildChordMidi(appState.customChord.root, appState.customChord.quality, appState.customChord.voicing);
+      activeChordMidi = midiNotes.map((m) => ((m % 12) + 12) % 12);
+
+      const symEl = document.getElementById(`chord-display-symbol`);
+      const notesEl = document.getElementById(`chord-display-notes`);
+      const noteEl = document.getElementById(`chord-theory-note`);
+      const badgesEl = document.getElementById(`chord-interval-badges`);
+
+      if (symEl) symEl.textContent = symbol;
+      if (notesEl) {
+        const uniq = [...new Set(midiNotes.map((m) => getNoteName(m)))];
+        notesEl.textContent = uniq.join(` · `);
+      }
+      if (noteEl) noteEl.textContent = `${q.name}: ${q.note}`;
+      if (badgesEl) {
+        badgesEl.innerHTML = q.role.map((r, i) => {
+          const noteNm = NOTE_NAMES_FLAT[(appState.customChord.root + q.intervals[i]) % 12];
+          return `<span class="badge ${i >= 3 ? `badge-mint` : `badge-brass`}">${r}: ${noteNm}</span>`;
+        }).join(``);
+      }
+
+      renderPianoKeys();
+      persistState();
+    }
+
+    function playCurrentChord(andHighlight) {
+      const midiNotes = buildChordMidi(appState.customChord.root, appState.customChord.quality, appState.customChord.voicing);
+      const timbre = appState.timbre === `tama` ? `piano` : appState.timbre;
+      playChordVoicing(midiNotes, 1.3, undefined, timbre === `sax` || timbre === `trumpet` ? `piano` : timbre);
+      if (andHighlight) setStatus(`Akkoord klinkt: ${document.getElementById(`chord-display-symbol`)?.textContent || ``}`);
+    }
+
+    function playCurrentChordArpeggio() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const midiNotes = buildChordMidi(appState.customChord.root, appState.customChord.quality, appState.customChord.voicing);
+      const now = ctx.currentTime;
+      midiNotes.forEach((m, idx) => {
+        playInstrumentNote(m, 0.7, now + idx * 0.16, 0.55);
+      });
+      setStatus(`Arpeggio van ${midiNotes.length} akkoordtonen`);
+    }
+
+    function renderChordSlots() {
+      const container = document.getElementById(`chord-slots`);
+      if (!container) return;
+      container.innerHTML = appState.progression.map((slot, idx) => {
+        const q = CHORD_QUALITIES[slot.quality] || CHORD_QUALITIES['7'];
+        const notes = q.intervals.slice(0, 4).map((iv) => NOTE_NAMES_FLAT[(slot.root + iv) % 12]).join(` `);
+        const selClass = idx === appState.selectedSlot ? `is-selected` : ``;
+        return `
+          <button type="button" class="chord-slot ${selClass}" id="chord-slot-${idx}" onclick="selectProgressionSlot(${idx})">
+            <span class="coord-label">MAAT ${idx + 1}</span>
+            <span class="chord-symbol">${slot.label}</span>
+            <span class="chord-notes-line">${notes}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function selectProgressionSlot(idx) {
+      appState.selectedSlot = idx;
+      const slot = appState.progression[idx];
+      if (slot) {
+        const rootEl = document.getElementById(`select-chord-root`);
+        const qualEl = document.getElementById(`select-chord-quality`);
+        if (rootEl) rootEl.value = String(slot.root);
+        if (qualEl) qualEl.value = slot.quality;
+        updateCustomChord();
+        playCurrentChord(false);
+      }
+      renderChordSlots();
+    }
+
+    function applyCustomChordToSelectedSlot() {
+      const q = CHORD_QUALITIES[appState.customChord.quality] || CHORD_QUALITIES['7'];
+      const label = `${NOTE_NAMES_FLAT[appState.customChord.root]}${q.suffix}`;
+      appState.progression[appState.selectedSlot] = {
+        root: appState.customChord.root,
+        quality: appState.customChord.quality,
+        label: label
+      };
+      renderChordSlots();
+      playCurrentChord(true);
+      persistState();
+    }
+
+    function loadHarmonicPreset(presetKey) {
+      const preset = HARMONIC_PRESETS[presetKey];
+      if (!preset) return;
+      appState.progression = preset.map((p) => ({ ...p }));
+      appState.selectedSlot = 0;
+      renderChordSlots();
+      selectProgressionSlot(0);
+      setStatus(`Harmonie-preset geladen`);
+      persistState();
+    }
+
+    function playProgressionPreview() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const slots = appState.progression || [];
+      if (!slots.length) return;
+      const now = ctx.currentTime;
+      const stepSec = 1.1;
+      slots.forEach((slot, idx) => {
+        const t = now + idx * stepSec;
+        const midiNotes = buildChordMidi(slot.root, slot.quality, appState.customChord.voicing);
+        playChordVoicing(midiNotes, stepSec * 0.88, t, appState.timbre === `organ` ? `organ` : `piano`);
+        playBassNote(36 + slot.root, stepSec * 0.82, t);
+        setTimeout(() => {
+          appState.selectedSlot = idx;
+          renderChordSlots();
+          midiNotes.forEach((m) => flashPianoKey(m <= 83 ? m : m - 12, 380));
+        }, idx * stepSec * 1000);
+      });
+      setStatus(`4-maten progressie klinkt (${slots.map((s) => s.label).join(` → `)})`);
+    }
+
+    // =========================================================================
+    // 5. TOONLADDERS & INTERACTIEF PIANOKLAVIER
+    // =========================================================================
+    const KEYBOARD_LAYOUT = [
+      { midi: 60, name: `C`,  black: false, keyHint: `A` },
+      { midi: 61, name: `C♯`, black: true,  keyHint: `W`, leftPct: 5.2 },
+      { midi: 62, name: `D`,  black: false, keyHint: `S` },
+      { midi: 63, name: `E♭`, black: true,  keyHint: `E`, leftPct: 12.3 },
+      { midi: 64, name: `E`,  black: false, keyHint: `D` },
+      { midi: 65, name: `F`,  black: false, keyHint: `F` },
+      { midi: 66, name: `F♯`, black: true,  keyHint: `T`, leftPct: 26.5 },
+      { midi: 67, name: `G`,  black: false, keyHint: `G` },
+      { midi: 68, name: `A♭`, black: true,  keyHint: `Y`, leftPct: 33.7 },
+      { midi: 69, name: `A`,  black: false, keyHint: `H` },
+      { midi: 70, name: `B♭`, black: true,  keyHint: `U`, leftPct: 40.8 },
+      { midi: 71, name: `B`,  black: false, keyHint: `J` },
+      { midi: 72, name: `C`,  black: false, keyHint: `K` },
+      { midi: 73, name: `C♯`, black: true,  keyHint: `O`, leftPct: 55.2 },
+      { midi: 74, name: `D`,  black: false, keyHint: `L` },
+      { midi: 75, name: `E♭`, black: true,  keyHint: `P`, leftPct: 62.3 },
+      { midi: 76, name: `E`,  black: false, keyHint: `` },
+      { midi: 77, name: `F`,  black: false, keyHint: `` },
+      { midi: 78, name: `F♯`, black: true,  keyHint: ``,  leftPct: 76.6 },
+      { midi: 79, name: `G`,  black: false, keyHint: `` },
+      { midi: 80, name: `A♭`, black: true,  keyHint: ``,  leftPct: 83.7 },
+      { midi: 81, name: `A`,  black: false, keyHint: `` },
+      { midi: 82, name: `B♭`, black: true,  keyHint: ``,  leftPct: 90.8 },
+      { midi: 83, name: `B`,  black: false, keyHint: `` }
+    ];
+
+    function setScaleConfig() {
+      const rootEl = document.getElementById(`select-scale-root`);
+      const typeEl = document.getElementById(`select-scale-type`);
+      if (!rootEl || !typeEl) return;
+      appState.scaleRoot = Number(rootEl.value);
+      appState.scaleType = typeEl.value;
+      const sc = SCALES[appState.scaleType] || SCALES.dorian;
+
+      const heroScale = document.getElementById(`hero-scale-name`);
+      if (heroScale) heroScale.textContent = `${NOTE_NAMES_FLAT[appState.scaleRoot]} ${sc.name.split(` `)[0]}`;
+
+      const descEl = document.getElementById(`scale-description`);
+      if (descEl) {
+        const notes = sc.intervals.map((iv) => NOTE_NAMES_FLAT[(appState.scaleRoot + iv) % 12]).join(` – `);
+        descEl.textContent = `${sc.name} op ${NOTE_NAMES_FLAT[appState.scaleRoot]} (${notes}): ${sc.desc}`;
+      }
+      renderPianoKeys();
+      persistState();
+    }
+
+    function renderPianoKeys() {
+      const container = document.getElementById(`piano-keys`);
+      if (!container) return;
+      const sc = SCALES[appState.scaleType] || SCALES.dorian;
+      const scalePitchClasses = sc.intervals.map((iv) => (appState.scaleRoot + iv) % 12);
+      const bluePitchClasses = (sc.blueIndices || []).map((iv) => (appState.scaleRoot + iv) % 12);
+
+      container.innerHTML = KEYBOARD_LAYOUT.map((k) => {
+        const pc = k.midi % 12;
+        const isRoot = pc === appState.scaleRoot;
+        const isBlue = bluePitchClasses.includes(pc);
+        const inScale = scalePitchClasses.includes(pc);
+        const inChord = activeChordMidi.includes(pc);
+
+        const classes = [
+          k.black ? `black-key` : `white-key`,
+          isRoot ? `is-root` : isBlue ? `is-bluenote` : inScale ? `in-scale` : ``,
+          inChord ? `in-chord` : ``
+        ].filter(Boolean).join(` `);
+
+        const styleAttr = k.black ? `style="left: ${k.leftPct}%;"` : ``;
+        return `
+          <button type="button"
+            class="${classes}"
+            id="key-${k.midi}"
+            ${styleAttr}
+            aria-label="Speel noot ${k.name}"
+            onpointerdown="triggerPianoKey(${k.midi})"
+          >
+            <span>${k.name}</span>
+            ${k.keyHint ? `<span style="opacity: 0.55; font-size: 0.6rem;">${k.keyHint}</span>` : ``}
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function triggerPianoKey(midi) {
+      playInstrumentNote(midi, 0.55, undefined, 0.68);
+      flashPianoKey(midi, 260);
+    }
+
+    function flashPianoKey(midi, ms) {
+      const el = document.getElementById(`key-${midi}`);
+      if (!el) return;
+      el.classList.add(`is-pressed`);
+      setTimeout(() => {
+        el.classList.remove(`is-pressed`);
+      }, ms || 220);
+    }
+
+    function playScaleDemo() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const sc = SCALES[appState.scaleType] || SCALES.dorian;
+      const base = 60 + appState.scaleRoot;
+      const seq = sc.intervals.map((iv) => base + iv);
+      seq.push(base + 12);
+      const now = ctx.currentTime;
+      const step = 0.22;
+      seq.forEach((m, i) => {
+        const t = now + i * step;
+        playInstrumentNote(m, 0.25, t, 0.6);
+        setTimeout(() => flashPianoKey(m <= 83 ? m : m - 12, 180), i * step * 1000);
+      });
+      setStatus(`Toonladder: ${NOTE_NAMES_FLAT[appState.scaleRoot]} ${sc.name}`);
+    }
+
+    function playBlueNoteComparison() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const base = 60 + appState.scaleRoot;
+      const notes = [base, base + 3, base + 5, base + 6, base + 7, base + 6, base + 5, base + 3, base];
+      const now = ctx.currentTime;
+      notes.forEach((m, i) => {
+        const step = 0.24;
+        playInstrumentNote(m, i === 3 ? 0.45 : 0.22, now + i * step, i === 3 ? 0.78 : 0.55);
+        setTimeout(() => flashPianoKey(m <= 83 ? m : m - 12, 200), i * step * 1000);
+      });
+      setStatus(`Blue note-demonstratie (♭3 en ♭5 spanning)`);
+    }
+
+    // =========================================================================
+    // 6. KLANKKLEUR & REAL-TIME GOLFVORM VISUALIZER
+    // =========================================================================
+    function setTimbre(timbreId) {
+      appState.timbre = timbreId;
+      const cfg = TIMBRES[timbreId] || TIMBRES.sax;
+      const heroLabel = document.getElementById(`hero-timbre-label`);
+      const noteEl = document.getElementById(`timbre-harmonic-note`);
+      if (heroLabel) heroLabel.textContent = cfg.name;
+      if (noteEl) noteEl.textContent = cfg.note;
+      playInstrumentNote(60 + appState.scaleRoot, 0.48, undefined, 0.62);
+      persistState();
+    }
+
+    function setTimbreParam(key, val) {
+      const num = Number(val);
+      appState.timbreParams[key] = num;
+      const labelMap = {
+        cutoff: [`val-cutoff`, `${num} Hz`],
+        harmonics: [`val-harmonics`, `${num}%`],
+        vibrato: [`val-vibrato`, `${num}%`],
+        reverb: [`val-reverb`, `${num}%`]
+      };
+      const entry = labelMap[key];
+      if (entry) {
+        const el = document.getElementById(entry[0]);
+        if (el) el.textContent = entry[1];
+      }
+      if (key === `reverb` && delayWet && audioCtx) {
+        delayWet.gain.setValueAtTime((num / 100) * 0.45, audioCtx.currentTime);
+      }
+      persistState();
+    }
+
+    let scopeAnimId = null;
+    function startScopeLoop() {
+      const canvas = document.getElementById(`scope-canvas`);
+      if (!canvas) return;
+      const ctx2d = canvas.getContext(`2d`);
+      if (!ctx2d) return;
+
+      const cs = getComputedStyle(document.documentElement);
+      const colWave = cs.getPropertyValue(`--data-1`).trim() || `#dfaa5b`;
+      const colHarm = cs.getPropertyValue(`--data-2`).trim() || `#7cc4e8`;
+      const colGrid = cs.getPropertyValue(`--outline-variant`).trim() || `#21304d`;
+      const colBg   = cs.getPropertyValue(`--background`).trim() || `#0a101d`;
+
+      function resizeCanvas() {
+        const w = canvas.clientWidth || 400;
+        const h = canvas.clientHeight || 150;
+        if (canvas.width !== w) canvas.width = w;
+        if (canvas.height !== h) canvas.height = h;
+      }
+      resizeCanvas();
+
+      let phase = 0;
+      function draw() {
+        resizeCanvas();
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx2d.fillStyle = colBg;
+        ctx2d.fillRect(0, 0, w, h);
+
+        // Center hairline
+        ctx2d.strokeStyle = colGrid;
+        ctx2d.lineWidth = 1;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, h / 2);
+        ctx2d.lineTo(w, h / 2);
+        ctx2d.stroke();
+
+        // Draw live audio waveform if available, else harmonic preview
+        let hasLiveSignal = false;
+        if (analyserNode && typeof analyserNode.getByteTimeDomainData === `function`) {
+          try {
+            const buf = new Uint8Array(analyserNode.frequencyBinCount || 512);
+            analyserNode.getByteTimeDomainData(buf);
+            let maxDev = 0;
+            for (let i = 0; i < buf.length; i++) {
+              maxDev = Math.max(maxDev, Math.abs(buf[i] - 128));
+            }
+            if (maxDev > 1.5) {
+              hasLiveSignal = true;
+              ctx2d.strokeStyle = colWave;
+              ctx2d.lineWidth = 2;
+              ctx2d.beginPath();
+              const slice = w / buf.length;
+              for (let i = 0; i < buf.length; i++) {
+                const v = buf[i] / 128.0;
+                const y = (v * h) / 2;
+                if (i === 0) ctx2d.moveTo(0, y);
+                else ctx2d.lineTo(i * slice, y);
+              }
+              ctx2d.stroke();
+            }
+          } catch (e) {}
+        }
+
+        if (!hasLiveSignal) {
+          // Synthesized harmonic profile preview based on timbre & sliders
+          const harm = (appState.timbreParams.harmonics || 50) / 100;
+          const bright = ((appState.timbreParams.cutoff || 2400) - 450) / 4550;
+          ctx2d.strokeStyle = colHarm;
+          ctx2d.lineWidth = 1.75;
+          ctx2d.beginPath();
+          for (let x = 0; x <= w; x += 3) {
+            const t = (x / w) * Math.PI * 4 + phase;
+            const yNorm =
+              Math.sin(t) * 0.55 +
+              Math.sin(t * 2) * (0.28 * harm) +
+              Math.sin(t * 3) * (0.18 * bright) +
+              Math.sin(t * 4) * (0.10 * harm * bright);
+            const y = h / 2 + yNorm * (h * 0.34);
+            if (x === 0) ctx2d.moveTo(x, y);
+            else ctx2d.lineTo(x, y);
+          }
+          ctx2d.stroke();
+          phase += 0.035;
+        }
+
+        scopeAnimId = requestAnimationFrame(draw);
+      }
+      if (scopeAnimId) cancelAnimationFrame(scopeAnimId);
+      draw();
+    }
+
+    // =========================================================================
+    // 7. LEERBLAD (SVG LEAD SHEET) & POLYRITMIEK VISUALIZER
+    // =========================================================================
+    function renderLeadsheet() {
+      const ls = LEADSHEETS.find((l) => l.id === appState.leadsheetId) || LEADSHEETS[4];
+      const titleEl = document.getElementById(`ls-title`);
+      const subEl = document.getElementById(`ls-subtitle`);
+      const formEl = document.getElementById(`ls-form-badge`);
+      const tipsEl = document.getElementById(`ls-practice-tips`);
+      const tagsEl = document.getElementById(`ls-tags`);
+      const notesEl = document.getElementById(`ls-user-notes`);
+      const svgWrap = document.getElementById(`leadsheet-svg-container`);
+
+      if (titleEl) titleEl.textContent = ls.title;
+      if (subEl) subEl.textContent = ls.subtitle;
+      if (formEl) formEl.textContent = ls.formLabel;
+      if (tipsEl) tipsEl.textContent = ls.tips;
+      if (tagsEl) tagsEl.innerHTML = ls.tags.map((t) => `<span class="badge">${t}</span>`).join(``);
+      if (notesEl) notesEl.value = (appState.userNotes && appState.userNotes[ls.id]) || ``;
+
+      if (!svgWrap) return;
+
+      const meterCfg = METERS[appState.meterKey] || METERS['4/4-swing'];
+      const width = 760;
+      const height = 185;
+      const staffTop = 68;
+      const lineGap = 11;
+      const barStart = 96;
+      const barW = (width - barStart - 20) / ls.bars.length;
+
+      // Staff lines
+      let staffLines = ``;
+      for (let i = 0; i < 5; i++) {
+        const y = staffTop + i * lineGap;
+        staffLines += `<line x1="16" y1="${y}" x2="${width - 14}" y2="${y}" stroke="var(--outline-variant)" stroke-width="1" />`;
+      }
+
+      // Treble clef & meter
+      const [mTop, mBot] = meterCfg.label.split(`/`);
+      const clefAndMeter = `
+        <text x="24" y="${staffTop + 37}" fill="var(--on-surface)" font-family="EB Garamond, serif" font-size="52" aria-hidden="true">𝄞</text>
+        <text x="66" y="${staffTop + 18}" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600">${mTop}</text>
+        <text x="66" y="${staffTop + 38}" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="18" font-weight="600">${mBot}</text>
+      `;
+
+      // Map midi 60..79 to staff vertical position (E4=64 is bottom line = staffTop + 4*lineGap)
+      function midiToStaffY(midi) {
+        const diatonicMap = [0, 0, 1, 1, 2, 3, 3, 4, 4, 5, 5, 6]; // C..B steps
+        const oct = Math.floor(midi / 12) - 5;
+        const step = oct * 7 + diatonicMap[((midi % 12) + 12) % 12];
+        const e4Step = 2; // E4 relative to C4=0
+        const diff = step - e4Step;
+        return (staffTop + 4 * lineGap) - diff * (lineGap / 2);
+      }
+
+      let barsSvg = ``;
+      ls.bars.forEach((bar, bIdx) => {
+        const x0 = barStart + bIdx * barW;
+        const isAntiphonyResponse = appState.antiphonyMode !== `off` && bIdx >= 2;
+        const roleTag = appState.antiphonyMode === `off`
+          ? bar.role
+          : bIdx < 2 ? `VRAAG (ENSEMBLE)` : (appState.antiphonyMode === `interactive` ? `ANTWOORD (JIJ)` : `ANTWOORD (SOLO)`);
+
+        barsSvg += `<g class="bar-clickable" id="ls-bar-${bIdx}" onclick="auditionLeadsheetBar(${bIdx})">`;
+        barsSvg += `<rect class="bar-bg" id="ls-bar-bg-${bIdx}" x="${x0}" y="22" width="${barW}" height="135" rx="4" fill="transparent" />`;
+        barsSvg += `<text x="${x0 + 10}" y="20" fill="${isAntiphonyResponse ? `var(--data-3)` : `var(--tertiary)`}" font-family="JetBrains Mono, monospace" font-size="9" letter-spacing="0.06em">${roleTag.toUpperCase()}</text>`;
+        barsSvg += `<text x="${x0 + 10}" y="44" fill="var(--primary)" font-family="EB Garamond, serif" font-size="22" font-weight="600">${bar.chord}</text>`;
+        barsSvg += `<line x1="${x0}" y1="${staffTop}" x2="${x0}" y2="${staffTop + 4 * lineGap}" stroke="var(--outline)" stroke-width="1.2" />`;
+
+        // Notes in bar
+        const noteCount = bar.notes.length;
+        const usableW = barW - 28;
+        bar.notes.forEach((midi, nIdx) => {
+          const nx = x0 + 22 + (nIdx * (usableW / Math.max(1, noteCount)));
+          const ny = midiToStaffY(midi);
+          const pc = midi % 12;
+          const isAccidental = [1, 3, 6, 8, 10].includes(pc);
+          const accChar = isAccidental ? `♭` : ``;
+          const stemUp = ny > staffTop + 2 * lineGap;
+          const sx = stemUp ? nx + 5.5 : nx - 5.5;
+          const sy2 = stemUp ? ny - 26 : ny + 26;
+
+          // Ledger line for middle C (60) or A5 (81)
+          let ledger = ``;
+          if (midi <= 61) {
+            ledger = `<line x1="${nx - 10}" y1="${staffTop + 5 * lineGap}" x2="${nx + 10}" y2="${staffTop + 5 * lineGap}" stroke="var(--outline)" stroke-width="1" />`;
+          }
+          barsSvg += ledger;
+          if (accChar) {
+            barsSvg += `<text x="${nx - 14}" y="${ny + 4}" fill="var(--data-4)" font-family="Plus Jakarta Sans, sans-serif" font-size="13">${accChar}</text>`;
+          }
+          barsSvg += `<ellipse id="ls-note-${bIdx}-${nIdx}" cx="${nx}" cy="${ny}" rx="6" ry="4.5" transform="rotate(-18 ${nx} ${ny})" fill="var(--on-surface)" />`;
+          barsSvg += `<line x1="${sx}" y1="${ny}" x2="${sx}" y2="${sy2}" stroke="var(--on-surface)" stroke-width="1.2" />`;
+        });
+
+        barsSvg += `</g>`;
+      });
+
+      // Double closing barline
+      barsSvg += `<line x1="${width - 18}" y1="${staffTop}" x2="${width - 18}" y2="${staffTop + 4 * lineGap}" stroke="var(--outline)" stroke-width="1.2" />`;
+      barsSvg += `<line x1="${width - 13}" y1="${staffTop}" x2="${width - 13}" y2="${staffTop + 4 * lineGap}" stroke="var(--primary)" stroke-width="2.5" />`;
+
+      svgWrap.innerHTML = `
+        <svg class="leadsheet-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="Interactief jazz-leerblad voor ${ls.title}">
+          ${staffLines}
+          ${clefAndMeter}
+          ${barsSvg}
+        </svg>
+      `;
+    }
+
+    function auditionLeadsheetBar(barIdx) {
+      const ls = LEADSHEETS.find((l) => l.id === appState.leadsheetId);
+      if (!ls || !ls.bars[barIdx]) return;
+      const bar = ls.bars[barIdx];
+      const rootEl = document.getElementById(`select-chord-root`);
+      const qualEl = document.getElementById(`select-chord-quality`);
+      if (rootEl) rootEl.value = String(bar.root);
+      if (qualEl) qualEl.value = bar.quality;
+      updateCustomChord();
+      playCurrentChord(false);
+      // Also play bar melody note
+      if (bar.notes && bar.notes[0]) playInstrumentNote(bar.notes[0], 0.4, undefined, 0.55);
+      setStatus(`Maat ${barIdx + 1} (${bar.chord}) geladen in het Harmonielab`);
+    }
+
+    function renderPolyrhythmGrid() {
+      const matrix = document.getElementById(`poly-matrix`);
+      const cap = document.getElementById(`polyrhythm-caption`);
+      if (!matrix || !cap) return;
+
+      const mode = appState.polyrhythm;
+      if (mode === `none`) {
+        cap.textContent = `Kies een tegenritme om tegelijkertijd twee contrasterende pulsen te zien en horen op tama & djembé.`;
+        matrix.innerHTML = ``;
+        return;
+      }
+
+      const defs = {
+        '3:2': { a: 3, b: 2, labelA: `Laag A (3)`, labelB: `Laag B (2)`, desc: `Tegenritme 3 tegen 2 (Hemiola): beide lagen vallen op tel 1 samen ("geef de verdomde boter door").` },
+        '4:3': { a: 4, b: 3, labelA: `Laag A (4)`, labelB: `Laag B (3)`, desc: `Tegenritme 4 tegen 3: vier slagen gelijk verdeeld over dezelfde maatduur als drie slagen.` },
+        '5:4': { a: 5, b: 4, labelA: `Laag A (5)`, labelB: `Laag B (4)`, desc: `Polypuls 5 tegen 4: een vijftal tegen de vier kwartnoten van de band.` },
+        'poly5v4': { a: 5, b: 4, labelA: `Polymeter (5)`, labelB: `Maatpuls (4)`, desc: `Polymetriek: een 5-staps patroon over een 4-tels maat — accenten verschuiven bij elke maat.` }
+      };
+
+      const d = defs[mode] || defs['3:2'];
+      cap.textContent = d.desc;
+
+      const laneAHtml = Array.from({ length: d.a }, (_, i) =>
+        `<span class="poly-dot ${i === 0 ? `is-coincide` : `is-primary`}" id="poly-a-${i}"></span>`
+      ).join(``);
+      const laneBHtml = Array.from({ length: d.b }, (_, i) =>
+        `<span class="poly-dot ${i === 0 ? `is-coincide` : `is-secondary`}" id="poly-b-${i}"></span>`
+      ).join(``);
+
+      matrix.innerHTML = `
+        <div class="poly-lane">
+          <span class="coord-label">${d.labelA}</span>
+          <div class="poly-dots">${laneAHtml}</div>
+        </div>
+        <div class="poly-lane">
+          <span class="coord-label">${d.labelB}</span>
+          <div class="poly-dots">${laneBHtml}</div>
+        </div>
+      `;
+    }
+
+    function flashPolyDot(lane, idx) {
+      const el = document.getElementById(`poly-${lane}-${idx}`);
+      if (!el) return;
+      el.classList.add(`is-hit`);
+      setTimeout(() => el.classList.remove(`is-hit`), 140);
+    }
+
+    // =========================================================================
+    // 8. LIVE TRANSPORT & LOOKAHEAD SCHEDULER
+    // =========================================================================
+    function renderBeatCells() {
+      const container = document.getElementById(`beat-cells`);
+      if (!container) return;
+      const m = METERS[appState.meterKey] || METERS['4/4-swing'];
+      container.innerHTML = Array.from({ length: m.beats }, (_, i) => {
+        const isAccent = m.accents.includes(i);
+        return `
+          <div class="beat-cell ${isAccent ? `accent-beat` : ``}" id="beat-cell-${i}">
+            <strong>${i + 1}</strong>
+            <span class="beat-hint">${m.hints[i] || ``}</span>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function highlightBeatAndBar(barIdx, beatIdx) {
+      const m = METERS[appState.meterKey] || METERS['4/4-swing'];
+      for (let i = 0; i < m.beats; i++) {
+        const el = document.getElementById(`beat-cell-${i}`);
+        if (el) el.classList.toggle(`active-beat`, i === beatIdx);
+      }
+
+      const ls = LEADSHEETS.find((l) => l.id === appState.leadsheetId);
+      if (ls) {
+        ls.bars.forEach((_, bi) => {
+          const bg = document.getElementById(`ls-bar-bg-${bi}`);
+          if (bg) {
+            bg.setAttribute(`fill`, bi === barIdx ? `var(--primary-container)` : `transparent`);
+            bg.setAttribute(`fill-opacity`, bi === barIdx ? `0.55` : `0`);
+          }
+        });
+      }
+
+      const badge = document.getElementById(`measure-counter-badge`);
+      if (badge) badge.textContent = `Maat ${barIdx + 1} / ${ls ? ls.bars.length : 4} · Tel ${beatIdx + 1}`;
+
+      const roleBadge = document.getElementById(`antiphony-role-badge`);
+      if (roleBadge) {
+        if (appState.antiphonyMode === `off`) {
+          roleBadge.textContent = `Doorlopend thema`;
+          roleBadge.className = `badge`;
+        } else if (barIdx < 2) {
+          roleBadge.textContent = `VRAAG · Band speelt opzet`;
+          roleBadge.className = `badge badge-brass`;
+        } else if (appState.antiphonyMode === `interactive`) {
+          roleBadge.textContent = `ANTWOORD · Jouw beurt op klavier!`;
+          roleBadge.className = `badge badge-coral`;
+        } else {
+          roleBadge.textContent = `ANTWOORD · Solist improviseert`;
+          roleBadge.className = `badge badge-mint`;
+        }
+      }
+    }
+
+    function schedulePolyrhythmForBar(barStartTime, barDurationSec) {
+      const mode = appState.polyrhythm;
+      if (mode === `none`) return;
+      const counts = { '3:2': [3, 2], '4:3': [4, 3], '5:4': [5, 4], 'poly5v4': [5, 4] };
+      const pair = counts[mode];
+      if (!pair) return;
+
+      const ctx = audioCtx;
+      if (!ctx) return;
+
+      for (let i = 0; i < pair[0]; i++) {
+        const t = barStartTime + (i / pair[0]) * barDurationSec;
+        playDrumHit(`tama-high`, t, 0.75);
+        const delayMs = Math.max(0, (t - ctx.currentTime) * 1000);
+        polyPhaseTimers.push(setTimeout(() => flashPolyDot(`a`, i), delayMs));
+      }
+      for (let j = 0; j < pair[1]; j++) {
+        const t = barStartTime + (j / pair[1]) * barDurationSec;
+        playDrumHit(`tama-low`, t, 0.85);
+        const delayMs = Math.max(0, (t - ctx.currentTime) * 1000);
+        polyPhaseTimers.push(setTimeout(() => flashPolyDot(`b`, j), delayMs));
+      }
+    }
+
+    function schedulerTick() {
+      if (!isPlaying || !audioCtx) return;
+      const lookahead = 0.12;
+      const meterCfg = METERS[appState.meterKey] || METERS['4/4-swing'];
+      const ls = LEADSHEETS.find((l) => l.id === appState.leadsheetId) || LEADSHEETS[4];
+      const beatDur = 60 / Math.max(40, Math.min(250, Number(appState.bpm) || 120));
+      const swingFrac = Math.max(0.5, Math.min(0.76, (Number(appState.swingRatio) || 67) / 100));
+
+      while (nextSubBeatTime < audioCtx.currentTime + lookahead) {
+        const barIdx = currentBar % ls.bars.length;
+        const bar = ls.bars[barIdx];
+        const beat = currentBeat;
+        const sub = currentSubBeat;
+        const t = nextSubBeatTime;
+
+        if (sub === 0) {
+          // Downbeat of beat
+          const isAccent = meterCfg.accents.includes(beat);
+
+          // Polyrhythm per bar
+          if (beat === 0 && appState.polyrhythm !== `none`) {
+            schedulePolyrhythmForBar(t, beatDur * meterCfg.beats);
+          }
+
+          // Drums: Ride + Hi-hat on accents (2 & 4 in 4/4 swing) + Kick/Bombs
+          playDrumHit(`ride`, t, beat === 0 ? 1.0 : 0.7);
+          if (isAccent && appState.meterKey !== `4/4-straight`) {
+            playDrumHit(`hihat`, t, 1.15);
+          }
+          if (beat === 0) {
+            playDrumHit(`kick`, t, 0.9);
+          }
+
+          // Walking Bass / Stride Bass (respects custom progression edits in Section 04)
+          const activeChord = (appState.progression && appState.progression[barIdx]) ? appState.progression[barIdx] : bar;
+          const chordQ = CHORD_QUALITIES[activeChord.quality] || CHORD_QUALITIES['7'];
+          const bassPattern = [
+            36 + activeChord.root,
+            36 + activeChord.root + (chordQ.intervals[1] || 4),
+            36 + activeChord.root + (chordQ.intervals[2] || 7),
+            36 + activeChord.root + (beat === meterCfg.beats - 1 ? 11 : (chordQ.intervals[3] || 10))
+          ];
+          const bassMidi = bassPattern[beat % bassPattern.length];
+          playBassNote(bassMidi, beatDur * 0.85, t);
+
+          // Comping piano on beat 0 and beat 2 (or 0 & 3 in 5/4)
+          if (beat === 0 || (meterCfg.beats >= 4 && beat === (meterCfg.beats === 5 ? 3 : 2))) {
+            const voicing = buildChordMidi(activeChord.root, activeChord.quality, `open`).slice(1);
+            playChordVoicing(voicing, beatDur * 0.65, t, appState.timbre === `organ` ? `organ` : `piano`);
+          }
+
+          // Lead melody or Antiphony response
+          const isResponseBars = barIdx >= 2;
+          const shouldPlayWritten = appState.antiphonyMode === `off` || !isResponseBars;
+          const shouldImprovise = appState.antiphonyMode === `auto` && isResponseBars;
+
+          if (shouldPlayWritten && bar.notes && bar.notes.length > 0) {
+            const nMidi = bar.notes[beat % bar.notes.length];
+            playInstrumentNote(nMidi, beatDur * 0.85, t, 0.65);
+          } else if (shouldImprovise) {
+            const sc = SCALES[appState.scaleType] || SCALES.dorian;
+            const iv = sc.intervals[Math.floor(Math.random() * sc.intervals.length)];
+            const impMidi = 60 + ((appState.scaleRoot + iv) % 12) + (Math.random() > 0.65 ? 12 : 0);
+            playInstrumentNote(impMidi, beatDur * 0.72, t, 0.62);
+          }
+
+          // Schedule UI highlight
+          const delayMs = Math.max(0, (t - audioCtx.currentTime) * 1000);
+          setTimeout(() => {
+            if (isPlaying) highlightBeatAndBar(barIdx, beat);
+          }, delayMs);
+
+          nextSubBeatTime += beatDur * swingFrac;
+          currentSubBeat = 1;
+        } else {
+          // Offbeat eighth ("and" of beat, swung according to swingRatio)
+          if (appState.meterKey === `4/4-swing` && (beat === 1 || beat === 3)) {
+            playDrumHit(`ride`, t, 0.85);
+          }
+          if (appState.activeStyleId === `bebop` && beat === 2 && Math.random() > 0.55) {
+            playDrumHit(`bomb`, t, 0.9);
+          }
+          if (appState.antiphonyMode === `auto` && barIdx >= 2 && Math.random() > 0.45) {
+            const sc = SCALES[appState.scaleType] || SCALES.dorian;
+            const iv = sc.intervals[Math.floor(Math.random() * sc.intervals.length)];
+            playInstrumentNote(60 + ((appState.scaleRoot + iv) % 12), beatDur * 0.4, t, 0.45);
+          }
+
+          nextSubBeatTime += beatDur * (1 - swingFrac);
+          currentSubBeat = 0;
+          currentBeat++;
+          if (currentBeat >= meterCfg.beats) {
+            currentBeat = 0;
+            currentBar++;
+          }
+        }
+      }
+    }
+
+    function togglePlayback() {
+      if (isPlaying) {
+        stopPlayback();
+        return;
+      }
+      const ctx = ensureAudioContext();
+      if (!ctx) {
+        setStatus(`Web Audio API niet beschikbaar in deze browser`);
+        return;
+      }
+      isPlaying = true;
+      currentBar = 0;
+      currentBeat = 0;
+      currentSubBeat = 0;
+      nextSubBeatTime = ctx.currentTime + 0.05;
+      schedulerTimer = setInterval(schedulerTick, 25);
+
+      const btn = document.getElementById(`btn-play-toggle`);
+      const txt = document.getElementById(`play-btn-text`);
+      if (btn) btn.classList.add(`btn-active`);
+      if (txt) txt.textContent = `Pauzeer`;
+      setStatus(`Studio speelt (${appState.bpm} BPM · ${METERS[appState.meterKey]?.desc || `4/4`})`);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (schedulerTimer) {
+        clearInterval(schedulerTimer);
+        schedulerTimer = null;
+      }
+      polyPhaseTimers.forEach((id) => clearTimeout(id));
+      polyPhaseTimers = [];
+
+      const btn = document.getElementById(`btn-play-toggle`);
+      const txt = document.getElementById(`play-btn-text`);
+      if (btn) btn.classList.remove(`btn-active`);
+      if (txt) txt.textContent = `Start studio`;
+
+      const m = METERS[appState.meterKey] || METERS['4/4-swing'];
+      for (let i = 0; i < m.beats; i++) {
+        const el = document.getElementById(`beat-cell-${i}`);
+        if (el) el.classList.remove(`active-beat`);
+      }
+      const ls = LEADSHEETS.find((l) => l.id === appState.leadsheetId);
+      if (ls) {
+        ls.bars.forEach((_, bi) => {
+          const bg = document.getElementById(`ls-bar-bg-${bi}`);
+          if (bg) bg.setAttribute(`fill`, `transparent`);
+        });
+      }
+      setStatus(`Afspelen gestopt`);
+    }
+
+    // =========================================================================
+    // 9. STIJLEN, CONTROLS & EXPORT
+    // =========================================================================
+    function renderStyleRail() {
+      const rail = document.getElementById(`style-rail`);
+      if (!rail) return;
+      rail.innerHTML = STYLES.map((st) => `
+        <button type="button"
+          class="style-node ${st.id === appState.activeStyleId ? `is-active` : ``}"
+          role="tab"
+          aria-selected="${st.id === appState.activeStyleId ? `true` : `false`}"
+          onclick="selectStyle('${st.id}')">
+          <span class="style-node-era">${st.era}</span>
+          <span class="style-node-name">${st.name}</span>
+          <span class="style-node-meter">${METERS[st.meter]?.desc || st.meter} · ${st.bpm} BPM</span>
+        </button>
+      `).join(``);
+    }
+
+    function renderStyleDossier() {
+      const st = STYLES.find((s) => s.id === appState.activeStyleId) || STYLES[4];
+      const mapText = [
+        [`hero-style-name`, st.name],
+        [`hero-style-era`, st.era],
+        [`dossier-era-badge`, st.era],
+        [`dossier-origin-badge`, st.origin],
+        [`dossier-title`, st.name],
+        [`dossier-desc`, st.desc],
+        [`dossier-artists`, st.artists],
+        [`dossier-mechanics`, st.mechanics]
+      ];
+      mapText.forEach(([id, text]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      });
+
+      const traitsEl = document.getElementById(`dossier-traits`);
+      if (traitsEl) {
+        const labels = [
+          [`Improvisatie`, st.traits.improvisatie],
+          [`Harmonie`, st.traits.harmonie],
+          [`Ritmische complexiteit`, st.traits.ritmiek],
+          [`Antifonie / Interactie`, st.traits.antiphonie]
+        ];
+        traitsEl.innerHTML = labels.map(([lbl, val]) => `
+          <div class="trait-row">
+            <span>${lbl}</span>
+            <div class="trait-track"><div class="trait-fill" style="width: ${val}%;"></div></div>
+            <span class="mono" style="text-align: right; color: var(--primary);">${val}%</span>
+          </div>
+        `).join(``);
+      }
+
+      const recsEl = document.getElementById(`dossier-recs`);
+      if (recsEl) {
+        const tName = TIMBRES[st.timbre]?.name || st.timbre;
+        const scName = SCALES[st.scaleType]?.name || st.scaleType;
+        recsEl.innerHTML = `
+          <span class="badge badge-brass">${tName}</span>
+          <span class="badge">${NOTE_NAMES_FLAT[st.scaleRoot]} ${scName}</span>
+          <span class="badge badge-mint">${METERS[st.meter]?.desc || st.meter}</span>
+        `;
+      }
+    }
+
+    function selectStyle(styleId) {
+      const st = STYLES.find((s) => s.id === styleId);
+      if (!st) return;
+      appState.activeStyleId = st.id;
+      appState.leadsheetId = st.leadsheetId;
+      appState.meterKey = st.meter;
+      appState.bpm = st.bpm;
+      appState.swingRatio = st.swing;
+      appState.polyrhythm = st.polyrhythm;
+      appState.timbre = st.timbre;
+      appState.scaleRoot = st.scaleRoot;
+      appState.scaleType = st.scaleType;
+
+      // Sync UI controls
+      const ls = LEADSHEETS.find((l) => l.id === st.leadsheetId);
+      if (ls) {
+        appState.progression = ls.bars.map((b) => ({ root: b.root, quality: b.quality, label: b.chord }));
+      }
+
+      syncAllControlsToState();
+      setStatus(`Stijl geladen: ${st.name}`);
+      persistState();
+    }
+
+    function playStyleShowcase() {
+      if (!isPlaying) togglePlayback();
+      else {
+        currentBar = 0;
+        currentBeat = 0;
+      }
+    }
+
+    function syncBpmFromSlider(val) {
+      const num = Math.max(50, Math.min(240, Number(val) || 120));
+      appState.bpm = num;
+      const numEl = document.getElementById(`input-bpm`);
+      if (numEl) numEl.value = String(num);
+      persistState();
+    }
+
+    function syncBpmFromNumber(val) {
+      const num = Math.max(50, Math.min(240, Number(val) || 120));
+      appState.bpm = num;
+      const sldEl = document.getElementById(`slider-bpm`);
+      if (sldEl) sldEl.value = String(num);
+      persistState();
+    }
+
+    function setMeter(meterKey) {
+      appState.meterKey = meterKey;
+      currentBeat = 0;
+      const m = METERS[meterKey] || METERS['4/4-swing'];
+      const heroM = document.getElementById(`hero-meter-val`);
+      if (heroM) heroM.textContent = m.label;
+      renderBeatCells();
+      renderLeadsheet();
+      persistState();
+    }
+
+    function setSwingRatio(val) {
+      const num = Number(val) || 67;
+      appState.swingRatio = num;
+      let label = `Triolenfeel 2:1`;
+      if (num <= 53) label = `Recht 1:1`;
+      else if (num >= 72) label = `Gepuncteerd 3:1`;
+      const readout = document.getElementById(`swing-ratio-readout`);
+      const heroSub = document.getElementById(`hero-swing-label`);
+      if (readout) readout.textContent = `${num}% · ${label}`;
+      if (heroSub) heroSub.textContent = label;
+      persistState();
+    }
+
+    function setAntiphonyMode(mode) {
+      appState.antiphonyMode = mode;
+      renderLeadsheet();
+      setStatus(
+        mode === `interactive`
+          ? `Antifonie interactief: beantwoord de band in maat 3–4 op het klavier`
+          : mode === `auto`
+            ? `Antifonie actief: solist improviseert in maat 3–4`
+            : `Antifonie uitgeschakeld`
+      );
+      persistState();
+    }
+
+    function setPolyrhythm(mode) {
+      appState.polyrhythm = mode;
+      renderPolyrhythmGrid();
+      persistState();
+    }
+
+    function selectLeadsheet(lsId) {
+      const ls = LEADSHEETS.find((l) => l.id === lsId);
+      if (!ls) return;
+      appState.leadsheetId = ls.id;
+      appState.meterKey = ls.meter;
+      appState.bpm = ls.bpm;
+      appState.swingRatio = ls.swing;
+      appState.progression = ls.bars.map((b) => ({ root: b.root, quality: b.quality, label: b.chord }));
+      syncAllControlsToState();
+      setStatus(`Oefenblad geladen: ${ls.title}`);
+      persistState();
+    }
+
+    function saveUserNotes(txt) {
+      if (!appState.userNotes) appState.userNotes = {};
+      appState.userNotes[appState.leadsheetId] = txt;
+      persistState();
+    }
+
+    function exportLeadsheetTxt() {
+      const ls = LEADSHEETS.find((l) => l.id === appState.leadsheetId) || LEADSHEETS[0];
+      const sc = SCALES[appState.scaleType] || SCALES.dorian;
+      const notes = (appState.userNotes && appState.userNotes[ls.id]) || `(geen eigen aantekeningen)`;
+      const content = [
+        `HET NACHTELIJK JAZZATELIER — OEFENBLAD`,
+        `======================================`,
+        `Titel: ${ls.title}`,
+        `Subtitel: ${ls.subtitle}`,
+        `Maatsoort: ${METERS[appState.meterKey]?.desc || appState.meterKey} | Tempo: ${appState.bpm} BPM | Swing: ${appState.swingRatio}%`,
+        `Aanbevolen toonladder: ${NOTE_NAMES_FLAT[appState.scaleRoot]} ${sc.name}`,
+        ``,
+        `AKKOORDSCHEMA (4 MATEN):`,
+        ls.bars.map((b, i) => `  Maat ${i + 1} (${b.role}): ${b.chord}`).join(`\n`),
+        ``,
+        `OEFENAANWIJZINGEN:`,
+        ls.tips,
+        ``,
+        `EIGEN STUDIE-AANTEKENINGEN:`,
+        notes
+      ].join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `${ls.id}-oefenblad.txt`
+        });
+        setStatus(`Oefenblad geëxporteerd als ${ls.id}-oefenblad.txt`);
+      } else {
+        setStatus(`Export voorbereid (${ls.id}-oefenblad.txt)`);
+      }
+    }
+
+    function handleResetStudio(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.classList.add(`btn-danger-arm`);
+        btn.textContent = `Klik nogmaals om te herstellen`;
+        setTimeout(() => {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.classList.remove(`btn-danger-arm`);
+            btn.textContent = `Herstel studio`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.classList.remove(`btn-danger-arm`);
+      btn.textContent = `Herstel studio`;
+      stopPlayback();
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      syncAllControlsToState();
+      persistState();
+      setStatus(`Studio hersteld naar beginwaarden`);
+    }
+
+    function setStatus(msg) {
+      const el = document.getElementById(`studio-status`);
+      if (el) el.textContent = msg;
+    }
+
+    function syncAllControlsToState() {
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(v);
+      };
+
+      setVal(`slider-bpm`, appState.bpm);
+      setVal(`input-bpm`, appState.bpm);
+      setVal(`select-meter`, appState.meterKey);
+      setVal(`slider-swing`, appState.swingRatio);
+      setVal(`select-antiphony`, appState.antiphonyMode);
+      setVal(`select-polyrhythm`, appState.polyrhythm);
+      setVal(`select-leadsheet`, appState.leadsheetId);
+      setVal(`select-timbre`, appState.timbre);
+      setVal(`slider-cutoff`, appState.timbreParams.cutoff);
+      setVal(`slider-harmonics`, appState.timbreParams.harmonics);
+      setVal(`slider-vibrato`, appState.timbreParams.vibrato);
+      setVal(`slider-reverb`, appState.timbreParams.reverb);
+      setVal(`select-scale-root`, appState.scaleRoot);
+      setVal(`select-scale-type`, appState.scaleType);
+      setVal(`select-chord-root`, appState.customChord.root);
+      setVal(`select-chord-quality`, appState.customChord.quality);
+      setVal(`select-voicing`, appState.customChord.voicing);
+
+      setTimbreParam(`cutoff`, appState.timbreParams.cutoff);
+      setTimbreParam(`harmonics`, appState.timbreParams.harmonics);
+      setTimbreParam(`vibrato`, appState.timbreParams.vibrato);
+      setTimbreParam(`reverb`, appState.timbreParams.reverb);
+
+      const cfg = TIMBRES[appState.timbre] || TIMBRES.sax;
+      const heroTimbre = document.getElementById(`hero-timbre-label`);
+      const harmNote = document.getElementById(`timbre-harmonic-note`);
+      if (heroTimbre) heroTimbre.textContent = cfg.name;
+      if (harmNote) harmNote.textContent = cfg.note;
+
+      setSwingRatio(appState.swingRatio);
+      setMeter(appState.meterKey);
+      setScaleConfig();
+      renderStyleRail();
+      renderStyleDossier();
+      renderPolyrhythmGrid();
+      renderChordSlots();
+      updateCustomChord();
+      renderLeadsheet();
+    }
+
+    // =========================================================================
+    // 10. PERSISTENTIE VIA NOTEBOOKAPPAPI & INITIALISATIE
+    // =========================================================================
+    async function persistState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          await window.notebookAppApi.setAppState(appState);
+        } catch (e) {}
+      }
+    }
+
+    // Keyboard shortcuts for interactive piano
+    const KEY_TO_MIDI = {
+      a: 60, w: 61, s: 62, e: 63, d: 64, f: 65, t: 66,
+      g: 67, y: 68, h: 69, u: 70, j: 71, k: 72, o: 73, l: 74, p: 75
+    };
+    document.addEventListener(`keydown`, (ev) => {
+      if (ev.repeat) return;
+      const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : ``;
+      if (tag === `input` || tag === `textarea` || tag === `select`) return;
+      const k = ev.key ? ev.key.toLowerCase() : ``;
+      if (KEY_TO_MIDI[k] !== undefined) {
+        triggerPianoKey(KEY_TO_MIDI[k]);
+      }
+    });
+
+    async function initStudio() {
+      const lsSelect = document.getElementById(`select-leadsheet`);
+      if (lsSelect) {
+        lsSelect.innerHTML = LEADSHEETS.map((l) => `<option value="${l.id}">${l.title}</option>`).join(``);
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, DEFAULT_STATE, saved);
+            if (saved.timbreParams) {
+              appState.timbreParams = Object.assign({}, DEFAULT_STATE.timbreParams, saved.timbreParams);
+            }
+            if (saved.customChord) {
+              appState.customChord = Object.assign({}, DEFAULT_STATE.customChord, saved.customChord);
+            }
+          }
+        } catch (e) {}
+      }
+
+      syncAllControlsToState();
+      startScopeLoop();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initStudio();
+  </script>
+
+
+</body></html>
