@@ -1,0 +1,2732 @@
+<!DOCTYPE html>
+<html lang="nl-NL" data-contrast="normal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Archiefmaatje Pro Studio — Audacity 4 Editor, Multi-Mic Podcast, WebRTC Livestreamer &amp; W3C Solid Pod</title>
+  <style>
+    /* =========================================================================
+       W3C WCAG 2.2 LEVEL AAA — ZERO-DEPENDENCY DESIGN TOKENS
+       ========================================================================= */
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-alt: #F0ECE4;
+      --ink: #11151C;
+      --muted: #3A3F47;
+      --brand: #1B4332;
+      --brand-soft: #E4F2EC;
+      --madder: #A31C1C;
+      --madder-soft: #FDECEC;
+      --ray: #16306B;
+      --ray-soft: #E8EEFA;
+      --shell: #57362E;
+      --border: #767067;
+      --focus: 3px solid #A31C1C;
+      --radius: 8px;
+      font-size: 15px;
+    }
+
+    html[data-contrast="high"] {
+      --bg: #000000;
+      --surface: #0A0A0A;
+      --surface-alt: #1A1A1A;
+      --ink: #FFFFFF;
+      --muted: #FDE047;
+      --brand: #FDE047;
+      --brand-soft: #262600;
+      --madder: #FF6B6B;
+      --madder-soft: #330000;
+      --ray: #7DD3FC;
+      --ray-soft: #002233;
+      --shell: #FDBA74;
+      --border: #FFFFFF;
+      --focus: 4px solid #FDE047;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    :focus-visible { outline: var(--focus); outline-offset: 2px; }
+
+    .skip-link {
+      position: absolute; top: -120px; left: 12px; z-index: 9999;
+      background: var(--madder); color: #FFFFFF; padding: 12px 18px;
+      border-radius: var(--radius); font-weight: 800; text-decoration: none;
+    }
+    .skip-link:focus { top: 12px; }
+
+    /* Layout Helpers */
+    .wrap { max-width: 1860px; width: 100%; margin: 0 auto; padding: 10px 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    /* Header & Footer */
+    header {
+      background: var(--surface);
+      border-bottom: 4px solid var(--madder);
+      position: sticky; top: 0; z-index: 60;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0; font-size: 1.08rem; color: var(--brand); font-weight: 900; }
+    h2 { margin: 0; font-size: 0.92rem; text-transform: uppercase; letter-spacing: 0.03em; font-weight: 900; }
+    h3 { margin: 0; font-size: 0.82rem; text-transform: uppercase; font-weight: 800; }
+    .sub { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+    footer {
+      margin-top: auto;
+      background: var(--surface);
+      border-top: 3px solid var(--brand);
+      padding: 12px 16px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    /* Buttons (WCAG AAA min-height 42px) */
+    .btn {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.80rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-alt); border-color: var(--brand); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { min-height: 40px; padding: 5px 10px; font-size: 0.76rem; }
+    .btn-brand { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+    .btn-madder { background: var(--madder); border-color: var(--madder); color: #FFFFFF; }
+    .btn-ray { background: var(--ray); border-color: var(--ray); color: #FFFFFF; }
+    .btn-shell { background: var(--shell); border-color: var(--shell); color: #FFFFFF; }
+    .btn.is-active {
+      background: var(--brand); border-color: var(--brand); color: #FFFFFF;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-madder.is-active { background: var(--madder); border-color: var(--madder); color: #FFFFFF; }
+
+    html[data-contrast="high"] .btn-brand,
+    html[data-contrast="high"] .btn.is-active {
+      background: #FDE047 !important; color: #000000 !important; border-color: #FFFFFF !important;
+    }
+    html[data-contrast="high"] .btn-madder,
+    html[data-contrast="high"] .btn-ray,
+    html[data-contrast="high"] .btn-shell {
+      background: #1A1A1A !important; color: #FDE047 !important; border-color: #FDE047 !important;
+    }
+
+    .pill {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 800;
+      background: var(--brand-soft); color: var(--brand); border: 1.5px solid var(--brand);
+    }
+
+    /* Inputs */
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      min-height: 40px;
+      padding: 6px 10px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    select option { background: var(--surface); color: var(--ink); }
+    textarea { min-height: 76px; resize: vertical; }
+    input[type="range"] { width: 100%; accent-color: var(--brand); cursor: pointer; min-height: 26px; }
+    label.fld { display: flex; flex-direction: column; gap: 3px; font-size: 0.76rem; font-weight: 800; }
+    .hidden { display: none !important; }
+
+    /* Cards & Collapsible Sub-Panels */
+    .card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-top: 5px solid var(--brand);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .card.is-madder { border-top-color: var(--madder); }
+    .card.is-ray { border-top-color: var(--ray); }
+    .card.is-shell { border-top-color: var(--shell); }
+
+    .box {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .box.is-off { opacity: 0.72; border-style: dashed; }
+
+    /* Multi-Viewport Stage */
+    .vp-grid { display: grid; gap: 12px; width: 100%; }
+    .vp-grid.is-single { grid-template-columns: 1fr; }
+    .vp-grid.is-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 1120px) { .vp-grid.is-split { grid-template-columns: 1fr; } }
+
+    .vp-box {
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .vp-box.is-collapsed .vp-slot { display: none; }
+    .vp-head {
+      background: var(--surface-alt);
+      border-bottom: 2px solid var(--border);
+      padding: 8px 10px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .vp-badge {
+      padding: 4px 9px; border-radius: 6px; font-weight: 900; font-size: 0.74rem;
+      background: var(--brand); color: #FFFFFF; text-transform: uppercase;
+    }
+    .vp-badge.is-vp2 { background: var(--ray); }
+    html[data-contrast="high"] .vp-badge { background: #FDE047; color: #000000; }
+    .vp-slot { padding: 8px; }
+    .vp-slot > .card { border: none; padding: 4px; }
+    .vp-parking { display: none !important; }
+
+    /* Meters, Canvases, Piano */
+    .vu-track {
+      width: 100%; height: 14px; background: #14191F;
+      border: 1.5px solid var(--border); border-radius: 999px; overflow: hidden;
+    }
+    .vu-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #16A34A 0%, #EAB308 75%, #DC2626 100%);
+      transition: width 0.06s linear;
+    }
+    canvas {
+      width: 100%; height: auto; display: block;
+      background: #FFFFFF; border: 2px solid var(--border); border-radius: var(--radius);
+    }
+    html[data-contrast="high"] canvas { background: #000000; border-color: #FFFFFF; }
+
+    .piano-wrap {
+      overflow-x: auto; background: #14191F; border: 2px solid var(--border);
+      border-radius: var(--radius); padding: 8px; user-select: none;
+    }
+    .piano-bed { position: relative; height: 120px; display: flex; flex-wrap: nowrap; }
+    .pk-white {
+      width: 26px; min-width: 26px; height: 118px; background: #FFFFFF;
+      border: 1px solid #374151; border-radius: 0 0 5px 5px; color: #11151C;
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px;
+      font-size: 0.62rem; font-weight: 800; cursor: pointer;
+    }
+    .pk-white.is-on { background: #22C55E; color: #FFFFFF; }
+    .pk-black {
+      position: absolute; top: 0; width: 17px; height: 74px; z-index: 5;
+      background: #14191F; border: 1px solid #000000; border-radius: 0 0 4px 4px; cursor: pointer;
+    }
+    .pk-black.is-on { background: #F97316; }
+
+    .log-box {
+      background: #11151C; color: #4ADE80; font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.74rem; padding: 8px; border-radius: var(--radius);
+      border: 2px solid var(--border); max-height: 120px; overflow-y: auto; white-space: pre-wrap;
+    }
+
+    .toast {
+      position: fixed; right: 16px; bottom: 16px; z-index: 9999;
+      background: var(--brand); color: #FFFFFF; border: 2px solid #FFFFFF;
+      padding: 12px 16px; border-radius: var(--radius); font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); display: none; max-width: 420px;
+    }
+    html[data-contrast="high"] .toast { background: #FDE047; color: #000000; border-color: #000000; }
+    .toast.is-open { display: block; }
+  </style>
+</head>
+<body>
+  <a href="#main-workspace" class="skip-link">Direct naar hoofdwerkruimte</a>
+
+  <!-- =========================================================================
+       HOOFDBALK: TRANSPORT, WCAG AAA TOEGANKELIJKHEID & MULTI-VIEWPORT BEHEER
+       ========================================================================= -->
+  <header>
+    <div class="wrap col">
+      <div class="row-between">
+        <div>
+          <h1>Archiefmaatje Pro Studio — Audacity 4 · Multi-Mic Podcast · WebRTC Livestreamer · W3C Solid Pod</h1>
+          <div class="sub">100% Offline-First · Zero-Dependency · W3C WCAG 2.2 AAA · Inline AudioWorklet · Explicit Stereo (2ch)</div>
+        </div>
+
+        <div class="row" role="toolbar" aria-label="Hoofdtransport">
+          <button type="button" id="btn-engine" class="btn btn-brand">Start Audio Engine</button>
+          <button type="button" id="btn-rec" class="btn btn-madder" aria-pressed="false">● Master REC</button>
+          <button type="button" id="btn-play" class="btn btn-ray">▶ PLAY</button>
+          <button type="button" id="btn-stop" class="btn">■ STOP</button>
+          <span id="timecode" class="pill mono">00:00.0</span>
+          <span id="pill-engine" class="pill mono">Standby · 2ch</span>
+        </div>
+
+        <div class="row" aria-label="WCAG AAA Toegankelijkheid">
+          <button type="button" id="btn-font-dec" class="btn btn-sm" title="Kleinere tekst">A−</button>
+          <button type="button" id="btn-font-rst" class="btn btn-sm" title="Standaard tekstgrootte">A</button>
+          <button type="button" id="btn-font-inc" class="btn btn-sm" title="Grotere tekst">A+</button>
+          <button type="button" id="btn-contrast" class="btn btn-shell btn-sm" aria-pressed="false">Hoog Contrast: UIT</button>
+        </div>
+      </div>
+
+      <div class="row-between" style="border-top: 1.5px solid var(--border); padding-top: 6px;">
+        <div class="row">
+          <strong class="sub" style="color: var(--brand);">VIEWPORTS:</strong>
+          <button type="button" id="btn-vp-single" class="btn btn-sm">1 Scherm (VP1)</button>
+          <button type="button" id="btn-vp-split" class="btn btn-sm is-active">2 Schermen (VP1 + VP2)</button>
+          <button type="button" id="btn-vp-all" class="btn btn-sm">Alle 8 Onder Elkaar</button>
+          <button type="button" id="btn-vp-swap" class="btn btn-shell btn-sm">⇄ Wissel</button>
+          <button type="button" id="btn-vp-toggle-all" class="btn btn-ray btn-sm" aria-expanded="true">▾ Klap In</button>
+        </div>
+
+        <div class="row">
+          <strong class="sub" style="color: var(--ray);">SNELSTART:</strong>
+          <button type="button" class="btn btn-sm vp-preset" data-vp1="sec-audacity" data-vp2="sec-podcast">Audacity 4 + Podcast</button>
+          <button type="button" class="btn btn-sm vp-preset" data-vp1="sec-webrtc" data-vp2="sec-solid">Livestream + Solid</button>
+          <button type="button" class="btn btn-sm vp-preset" data-vp1="sec-midi" data-vp2="sec-notation">MIDI + Notatie</button>
+          <button type="button" class="btn btn-sm vp-preset" data-vp1="sec-podcast" data-vp2="sec-solid">Podcast + Export</button>
+        </div>
+      </div>
+
+      <nav class="row" role="navigation" aria-label="8 Studio Werkruimten" style="border-top: 1.5px solid var(--border); padding-top: 6px;">
+        <button type="button" class="btn btn-sm nav-sec is-active" data-sec="sec-audacity">1. Audacity 4 Editor</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-podcast">2. Multi-Mic Podcast</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-webrtc">3. WebRTC Livestreamer</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-solid">4. W3C Solid Pod &amp; DB</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-guitar">5. Gitaar &amp; Drum</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-midi">6. MIDI &amp; Akkoorden</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-notation">7. Notatie &amp; Notities</button>
+        <button type="button" class="btn btn-sm nav-sec" data-sec="sec-wolfram">8. Wolfram &amp; Modular</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       HOOFDWERKRUIMTE: VP1 + VP2 STAGE & ALLE 8 MODULES
+       ========================================================================= -->
+  <main id="main-workspace" class="wrap col" style="flex: 1;">
+    <div id="vp-grid" class="vp-grid is-split">
+      <div id="vp1-box" class="vp-box">
+        <div class="vp-head">
+          <div class="row">
+            <span class="vp-badge">VP1 · Hoofdscherm</span>
+            <select id="sel-vp1" aria-label="Module voor Viewport 1"></select>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-vp1-collapse" class="btn btn-sm" aria-expanded="true">▾ Inklappen</button>
+            <button type="button" id="btn-vp1-focus" class="btn btn-sm">Focus</button>
+          </div>
+        </div>
+        <div id="vp1-slot" class="vp-slot"></div>
+      </div>
+
+      <div id="vp2-box" class="vp-box">
+        <div class="vp-head">
+          <div class="row">
+            <span class="vp-badge is-vp2">VP2 · Nevenscherm</span>
+            <select id="sel-vp2" aria-label="Module voor Viewport 2"></select>
+          </div>
+          <div class="row">
+            <button type="button" id="btn-vp2-collapse" class="btn btn-sm" aria-expanded="true">▾ Inklappen</button>
+            <button type="button" id="btn-vp2-close" class="btn btn-sm">Sluit VP2</button>
+          </div>
+        </div>
+        <div id="vp2-slot" class="vp-slot"></div>
+      </div>
+    </div>
+
+    <div id="vp-all-slot" class="vp-parking col">
+
+      <!-- =====================================================================
+           MODULE 1: AUDACITY 4 AUDIO EDITOR & MULTITRACK TIMELINE
+           ===================================================================== -->
+      <section id="sec-audacity" class="card is-ray">
+        <div class="row-between">
+          <h2 style="color: var(--ray);">1. Audacity 4 Audio Editor &amp; Multitrack Timeline</h2>
+          <div class="row">
+            <label class="btn btn-sm btn-ray" style="cursor:pointer;">
+              Laad Audio (.wav/.mp3/.ogg)
+              <input id="in-aud-file" type="file" accept="audio/*" class="hidden" />
+            </label>
+            <button type="button" id="btn-aud-demo" class="btn btn-sm">Demo Spoor</button>
+            <button type="button" id="btn-aud-view" class="btn btn-sm" aria-pressed="false">Weergave: Golfvorm</button>
+            <button type="button" id="btn-aud-save-solid" class="btn btn-sm btn-brand">Bewaar in Solid</button>
+          </div>
+        </div>
+
+        <!-- Zoom, Selectie & Playhead -->
+        <div class="box">
+          <div class="row-between">
+            <div class="row">
+              <button type="button" id="btn-aud-play" class="btn btn-sm btn-brand">▶ Speel Timeline</button>
+              <button type="button" id="btn-aud-zoom-in" class="btn btn-sm">Zoom +</button>
+              <button type="button" id="btn-aud-zoom-out" class="btn btn-sm">Zoom −</button>
+              <span id="aud-info" class="pill mono">Playhead: 0.00s · Zoom: 1.0×</span>
+            </div>
+            <div class="row">
+              <button type="button" id="btn-aud-undo" class="btn btn-sm">↶ Undo</button>
+              <button type="button" id="btn-aud-redo" class="btn btn-sm">↷ Redo</button>
+              <button type="button" id="btn-aud-add-track" class="btn btn-sm btn-ray">+ Spoor</button>
+            </div>
+          </div>
+          <canvas id="canvas-aud-timeline" width="900" height="175" style="cursor: crosshair;" aria-label="Audacity 4 Golfvorm en Spectrogram Timeline"></canvas>
+          <div class="grid-4">
+            <label class="fld">Selectie Start (s): <span id="v-aud-s" class="mono">0.00s</span>
+              <input id="s-aud-s" type="range" min="0" max="100" step="1" value="0" />
+            </label>
+            <label class="fld">Selectie Eind (s): <span id="v-aud-e" class="mono">0.00s</span>
+              <input id="s-aud-e" type="range" min="0" max="100" step="1" value="100" />
+            </label>
+            <label class="fld">Tempo / Time-Stretch: <span id="v-aud-tempo" class="mono">1.00×</span>
+              <input id="s-aud-tempo" type="range" min="0.5" max="2.0" step="0.05" value="1.00" />
+            </label>
+            <label class="fld">Pitch Shift (Halve tonen): <span id="v-aud-pitch" class="mono">0 st</span>
+              <input id="s-aud-pitch" type="range" min="-12" max="12" step="1" value="0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Multitrack Sporen Lijst -->
+        <div class="box">
+          <div class="row-between">
+            <h3>Multitrack Sporen (Mute · Solo · Pan · Gain · Live VU)</h3>
+            <span id="aud-track-count" class="pill mono">1 Spoor</span>
+          </div>
+          <div id="aud-tracks-list" class="col"></div>
+        </div>
+
+        <!-- Audacity 4 Gereedschapskist: Bewerking, Restauratie & Mastering -->
+        <div class="box">
+          <h3>Audacity 4 Gereedschapskist — Bewerking, Restauratie &amp; Loudness</h3>
+          <div class="row">
+            <button type="button" class="btn btn-sm aud-op" data-op="split">✂ Splits bij Playhead</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="trim">Trim Selectie</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="silence">Stilte in Selectie</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="delete">Wis Selectie</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="duplicate">Dupliceer</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="noise-profile">1. Ruisprofiel</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="noise-reduce">2. Ruisonderdrukking</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="truncate">Stilte Inkorten</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="norm-14">Loudness −14 LUFS</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="norm-16">Loudness −16 LUFS</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="norm-peak">Peak −1 dB</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="amplify">Versterk (+3 dB)</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="fadein">Fade In</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="fadeout">Fade Out</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="reverse">Omkeren (Reverse)</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="invert">Fase Omkeren (Invert)</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="reverb-bake">Galm (Reverb)</button>
+            <button type="button" class="btn btn-sm aud-op" data-op="delay-bake">Delay</button>
+          </div>
+        </div>
+
+        <!-- Realtime Effects Rack (standaard UIT) & Hoofdstuk Markers -->
+        <div class="grid-2">
+          <div class="box">
+            <h3>Realtime Effects Rack (Master · Standaard UIT)</h3>
+            <div class="row">
+              <button type="button" class="btn btn-sm fx-toggle" data-fx="eq" aria-pressed="false">3-Bands EQ: UIT</button>
+              <button type="button" class="btn btn-sm fx-toggle" data-fx="comp" aria-pressed="false">Compressor: UIT</button>
+              <button type="button" class="btn btn-sm fx-toggle" data-fx="lim" aria-pressed="false">Limiter: UIT</button>
+              <button type="button" class="btn btn-sm fx-toggle" data-fx="rev" aria-pressed="false">Galm: UIT</button>
+              <button type="button" class="btn btn-sm fx-toggle" data-fx="dly" aria-pressed="false">Delay: UIT</button>
+            </div>
+            <div class="grid-3">
+              <label class="fld">EQ Laag: <span id="v-fx-eql" class="mono">0 dB</span><input id="s-fx-eql" type="range" min="-12" max="12" step="1" value="0" /></label>
+              <label class="fld">EQ Mid: <span id="v-fx-eqm" class="mono">0 dB</span><input id="s-fx-eqm" type="range" min="-12" max="12" step="1" value="0" /></label>
+              <label class="fld">EQ Hoog: <span id="v-fx-eqh" class="mono">0 dB</span><input id="s-fx-eqh" type="range" min="-12" max="12" step="1" value="0" /></label>
+            </div>
+          </div>
+
+          <div class="box">
+            <h3>Hoofdstuk- &amp; Label-Markers (voor Podcast RSS &amp; Edit)</h3>
+            <div class="row">
+              <input id="in-marker-txt" type="text" placeholder="Bijv. Intro, Interview, Conclusie..." style="flex:1;" />
+              <button type="button" id="btn-add-marker" class="btn btn-sm btn-brand">+ Marker op Playhead</button>
+            </div>
+            <div id="aud-markers-list" class="col" style="max-height: 92px; overflow-y: auto;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 2: MULTI-MIC PODCAST STUDIO & EXPORT NAAR ALLE FORMATEN
+           ===================================================================== -->
+      <section id="sec-podcast" class="card is-madder">
+        <div class="row-between">
+          <h2 style="color: var(--madder);">2. Multi-Mic Podcast Studio &amp; Export naar Alle Formaten</h2>
+          <div class="row">
+            <button type="button" id="btn-pod-scan" class="btn btn-sm btn-ray">Scan Microfoons</button>
+            <button type="button" id="btn-pod-add-mic" class="btn btn-sm">+ Extra Microfoon</button>
+            <button type="button" id="btn-pod-duck" class="btn btn-sm" aria-pressed="false">Auto-Ducking (Host): UIT</button>
+            <button type="button" id="btn-pod-rec" class="btn btn-sm btn-madder" aria-pressed="false">● Podcast REC</button>
+            <span id="pod-perm-pill" class="pill mono">Mic Permissie: Onbekend</span>
+          </div>
+        </div>
+
+        <div class="row-between box">
+          <div class="row">
+            <strong class="mono" id="pod-timer">00:00.0</strong>
+            <button type="button" id="btn-pod-to-aud" class="btn btn-sm btn-ray">Stuur naar Audacity 4</button>
+            <button type="button" id="btn-pod-to-solid" class="btn btn-sm btn-brand">Bewaar in Solid (Podcasts)</button>
+          </div>
+          <div class="row" style="min-width: 220px; flex: 1; max-width: 340px;">
+            <span class="sub">Master Piek:</span>
+            <div class="vu-track"><div id="vu-pod-master" class="vu-fill"></div></div>
+          </div>
+        </div>
+
+        <!-- Dynamische Microfoonkanalen (4 standaard + onbeperkt uitbreidbaar) -->
+        <div id="pod-mics-grid" class="grid-2"></div>
+
+        <!-- Richtmicrofoon 2D Polair Diagram voor geselecteerd kanaal -->
+        <div class="box">
+          <div class="row-between">
+            <h3>Richtmicrofoon 2D Polair Diagram — <span id="pod-polar-label" class="mono">Host 1 (Cardioïde · 0°)</span></h3>
+            <span class="sub">Klik op een patroon op een microfoonkanaal om het diagram bij te werken</span>
+          </div>
+          <canvas id="canvas-pod-polar" width="380" height="160" aria-label="Richtmicrofoon polair patroon"></canvas>
+        </div>
+
+        <!-- Exporteer Podcast naar ALLE formaten -->
+        <div class="box">
+          <h3>Exporteer Podcast / Master Opname naar Alle Formaten &amp; Metadata</h3>
+          <div class="row">
+            <button type="button" class="btn btn-sm exp-fmt" data-fmt="wav16">WAV 16-bit</button>
+            <button type="button" class="btn btn-sm exp-fmt" data-fmt="wav24">WAV 24-bit</button>
+            <button type="button" class="btn btn-sm exp-fmt" data-fmt="wav32">WAV 32-bit Float</button>
+            <button type="button" class="btn btn-sm exp-fmt" data-fmt="aiff">AIFF (PCM)</button>
+            <button type="button" class="btn btn-sm exp-fmt" data-fmt="au">AU (Sun/NeXT)</button>
+            <button type="button" class="btn btn-sm exp-fmt" data-fmt="pcm">RAW PCM (.pcm)</button>
+            <button type="button" class="btn btn-sm btn-ray exp-fmt" data-fmt="webm128">WebM / Opus 128k</button>
+            <button type="button" class="btn btn-sm btn-ray exp-fmt" data-fmt="webm256">WebM / Opus 256k</button>
+            <button type="button" class="btn btn-sm btn-ray exp-fmt" data-fmt="ogg">Ogg / Opus (Firefox)</button>
+            <button type="button" class="btn btn-sm btn-ray exp-fmt" data-fmt="mp4">MP4 / AAC</button>
+            <button type="button" class="btn btn-sm btn-shell exp-fmt" data-fmt="rss">RSS 2.0 Podcast XML</button>
+            <button type="button" class="btn btn-sm btn-brand exp-fmt" data-fmt="ttl">Solid RDF/Turtle (.ttl)</button>
+            <button type="button" class="btn btn-sm btn-brand exp-fmt" data-fmt="jsonld">Solid JSON-LD</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 3: WEBRTC LIVESTREAMER (SERVERLESS ZERO-TRUST) & SOLID OPSLAG
+           ===================================================================== -->
+      <section id="sec-webrtc" class="card is-ray">
+        <div class="row-between">
+          <h2 style="color: var(--ray);">3. WebRTC Livestreamer (Serverless · iceServers: []) &amp; Opslaan in Solid</h2>
+          <div class="row">
+            <button type="button" id="btn-rtc-loopback" class="btn btn-sm btn-brand">▶ Lokale Loopback Test (A ↔ B)</button>
+            <button type="button" id="btn-rtc-close" class="btn btn-sm btn-madder">■ Sluit Verbinding</button>
+            <span id="rtc-status-pill" class="pill mono">Status: Offline</span>
+          </div>
+        </div>
+
+        <div class="grid-3 box">
+          <label class="fld">Opus Stereo Bitrate (SDP + setParameters)
+            <select id="sel-rtc-bitrate">
+              <option value="128000" selected>128 kbps Stereo (Muziek)</option>
+              <option value="256000">256 kbps Stereo (Studio HQ)</option>
+              <option value="64000">64 kbps Stereo (Spraak)</option>
+            </select>
+          </label>
+          <label class="fld">Opnameformaat voor Solid Livestream
+            <select id="sel-rtc-recfmt">
+              <option value="wav">WAV 16-bit Stereo</option>
+              <option value="webm">WebM / Opus</option>
+              <option value="ogg">Ogg / Opus (Firefox)</option>
+            </select>
+          </label>
+          <div class="col" style="justify-content: flex-end;">
+            <div class="row">
+              <button type="button" id="btn-rtc-rec" class="btn btn-sm btn-madder" aria-pressed="false">● Neem Livestream Op</button>
+              <button type="button" id="btn-rtc-save-solid" class="btn btn-sm btn-brand">Sla op in Solid (Livestreams)</button>
+            </div>
+            <span id="rtc-rec-info" class="sub mono">Opname: 00:00 · 0.00 MB</span>
+          </div>
+        </div>
+
+        <!-- Handmatige SDP Offer / Answer met SHA-256 -->
+        <div class="grid-2">
+          <div class="box">
+            <div class="row-between">
+              <h3>1. Zender — SDP Offer (Met Opus Stereo Munging)</h3>
+              <button type="button" id="btn-rtc-offer" class="btn btn-sm btn-ray">Maak Offer</button>
+            </div>
+            <textarea id="ta-rtc-offer" class="mono" placeholder="SDP Offer verschijnt hier..."></textarea>
+            <div id="rtc-offer-hash" class="sub mono">SHA-256: —</div>
+          </div>
+
+          <div class="box">
+            <div class="row-between">
+              <h3>2. Ontvanger — SDP Answer</h3>
+              <div class="row">
+                <button type="button" id="btn-rtc-answer" class="btn btn-sm btn-ray">Accepteer Offer &amp; Maak Answer</button>
+                <button type="button" id="btn-rtc-apply" class="btn btn-sm btn-brand">Pas Answer Toe</button>
+              </div>
+            </div>
+            <textarea id="ta-rtc-answer" class="mono" placeholder="Plak of genereer SDP Answer..."></textarea>
+            <div id="rtc-answer-hash" class="sub mono">SHA-256: —</div>
+          </div>
+        </div>
+
+        <!-- DataChannel & Live pc.getStats() Telemetrie -->
+        <div class="grid-2">
+          <div class="box">
+            <h3>Live DataChannel (Berichten &amp; Hoofdstukmarkers)</h3>
+            <div class="row">
+              <input id="in-rtc-chat" type="text" placeholder="Stuur live bericht of hoofdstukmarker..." style="flex:1;" />
+              <button type="button" id="btn-rtc-send" class="btn btn-sm btn-brand">Verstuur</button>
+            </div>
+            <div id="rtc-chat-log" class="log-box">Wacht op DataChannel verbinding...</div>
+          </div>
+
+          <div class="box">
+            <h3>Live WebRTC Telemetrie (pc.getStats())</h3>
+            <div id="rtc-stats-box" class="log-box">RTT: — ms | Jitter: — ms | Bitrate: — kbps | Packets: 0 | Bytes: 0 | ICE/DTLS: new</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 4: W3C SOLID UI & LOKALE DATABASE (INDEXEDDB + MAPPEN)
+           ===================================================================== -->
+      <section id="sec-solid" class="card">
+        <div class="row-between">
+          <h2 style="color: var(--brand);">4. W3C Solid Pod UI &amp; Lokale Database (IndexedDB + Mappen)</h2>
+          <div class="row">
+            <button type="button" id="btn-solid-save-cur" class="btn btn-sm btn-brand">Bewaar Huidige Audio in Map</button>
+            <label class="btn btn-sm btn-ray" style="cursor:pointer;">
+              Upload Audio naar Map
+              <input id="in-solid-upload" type="file" accept="audio/*" class="hidden" />
+            </label>
+            <button type="button" id="btn-solid-ttl" class="btn btn-sm btn-shell">Export .TTL</button>
+            <button type="button" id="btn-solid-jsonld" class="btn btn-sm">Export .JSONLD</button>
+          </div>
+        </div>
+
+        <div class="row-between box">
+          <div class="row">
+            <strong class="sub">MAPPEN:</strong>
+            <div id="solid-folders-bar" class="row"></div>
+          </div>
+          <div class="row">
+            <input id="in-solid-folder" type="text" placeholder="Nieuwe mapnaam..." style="width: 170px;" />
+            <button type="button" id="btn-solid-add-folder" class="btn btn-sm">+ Map</button>
+          </div>
+        </div>
+
+        <div id="solid-files-list" class="col"></div>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3>Live W3C Solid RDF/Turtle (.ttl) Preview</h3>
+            <div id="solid-ttl-preview" class="log-box"></div>
+          </div>
+          <div class="box">
+            <h3>Optionele Lokale Solid Server Sync (Standaard UIT · 100% Lokaal)</h3>
+            <label class="fld">Lokale Solid Pod URL (bijv. http://localhost:3000/pod/)
+              <input id="in-solid-url" type="url" placeholder="http://localhost:3000/archiefmaatje/" />
+            </label>
+            <button type="button" id="btn-solid-sync-toggle" class="btn btn-sm" aria-pressed="false">Externe Solid Sync: UIT (Alleen IndexedDB)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 5: GITAAR (HI-Z) & DRUM WERKBANK
+           ===================================================================== -->
+      <section id="sec-guitar" class="card is-madder">
+        <div class="row-between">
+          <h2 style="color: var(--madder);">5. Elektrische Gitaar (Hi-Z) &amp; Drum Werkbank</h2>
+          <div class="row">
+            <button type="button" id="btn-gtr-hiz" class="btn btn-sm" aria-pressed="false">Hi-Z Boost: UIT</button>
+            <button type="button" id="btn-gtr-od" class="btn btn-sm" aria-pressed="false">Overdrive: UIT</button>
+            <button type="button" id="btn-gtr-ch" class="btn btn-sm" aria-pressed="false">Chorus: UIT</button>
+            <button type="button" id="btn-gtr-dly" class="btn btn-sm" aria-pressed="false">Delay: UIT</button>
+            <button type="button" id="btn-gtr-tuner" class="btn btn-sm btn-ray">Stemtoon A4 (440 Hz)</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="box">
+            <h3>6 Speelbare Gitaarsnaren &amp; Powerchord</h3>
+            <div class="row">
+              <button type="button" class="btn btn-sm gtr-str" data-f="82.41">E2 (82 Hz)</button>
+              <button type="button" class="btn btn-sm gtr-str" data-f="110.00">A2 (110 Hz)</button>
+              <button type="button" class="btn btn-sm gtr-str" data-f="146.83">D3 (147 Hz)</button>
+              <button type="button" class="btn btn-sm gtr-str" data-f="196.00">G3 (196 Hz)</button>
+              <button type="button" class="btn btn-sm gtr-str" data-f="246.94">B3 (247 Hz)</button>
+              <button type="button" class="btn btn-sm gtr-str" data-f="329.63">E4 (330 Hz)</button>
+              <button type="button" id="btn-gtr-power" class="btn btn-sm btn-madder">E5 Powerchord</button>
+            </div>
+            <div class="grid-2">
+              <label class="fld">Drive: <span id="v-gtr-drv" class="mono">25%</span><input id="s-gtr-drv" type="range" min="0" max="100" value="25" /></label>
+              <label class="fld">Tone: <span id="v-gtr-tone" class="mono">3600 Hz</span><input id="s-gtr-tone" type="range" min="600" max="8000" step="100" value="3600" /></label>
+            </div>
+          </div>
+
+          <div class="box">
+            <div class="row-between">
+              <h3>8-Pad Drumkit &amp; Ritme Sequencer</h3>
+              <div class="row">
+                <span id="v-drum-bpm" class="pill mono">112 BPM</span>
+                <button type="button" id="btn-drum-seq" class="btn btn-sm btn-brand" aria-pressed="false">▶ Groove: UIT</button>
+              </div>
+            </div>
+            <div class="grid-4">
+              <button type="button" class="btn btn-sm drum-pad" data-d="kick">Kick</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="snare">Snare</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="hat">Hi-Hat</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="openhat">Open Hat</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="clap">Clap</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="tom">Tom</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="rim">Rimshot</button>
+              <button type="button" class="btn btn-sm drum-pad" data-d="crash">Crash</button>
+            </div>
+            <label class="fld">Tempo (BPM)
+              <input id="s-drum-bpm" type="range" min="60" max="180" step="2" value="112" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 6: MIDI CONTROLLER WERKBANK (61/88, 12 GENRES, 31 INST, AKKOORDEN)
+           ===================================================================== -->
+      <section id="sec-midi" class="card is-ray">
+        <div class="row-between">
+          <h2 style="color: var(--ray);">6. MIDI Controller Werkbank (61/88 Toetsen · 12 Genres · 31 Instrumenten · Akkoorden)</h2>
+          <div class="row">
+            <button type="button" id="btn-midi-connect" class="btn btn-sm btn-brand">Verbind Web MIDI</button>
+            <button type="button" id="btn-midi-sysex" class="btn btn-sm" aria-pressed="false">SysEx: UIT</button>
+            <button type="button" id="btn-midi-size" class="btn btn-sm">GX61 (61 Toetsen)</button>
+            <span id="midi-pill" class="pill mono">Schermklavier Actief</span>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <label class="fld">Studio Genre (12 Genres)
+            <select id="sel-midi-genre">
+              <option value="pop">Pop — Helder</option>
+              <option value="jazz">Jazz — Warm</option>
+              <option value="blues">Blues — Vintage</option>
+              <option value="classic">Klassieke Studio</option>
+              <option value="rock">Rock &amp; Metal</option>
+              <option value="funk">Funk &amp; Soul</option>
+              <option value="lofi">Hip-Hop / Lo-Fi</option>
+              <option value="edm">Electronic / EDM</option>
+              <option value="reggae">Reggae / Dub</option>
+              <option value="folk">Folk / Akoestisch</option>
+              <option value="ambient">Film / Ambient</option>
+              <option value="latin">Latin / Bossa Nova</option>
+            </select>
+          </label>
+          <label class="fld">Studio Instrument (31 Instrumenten)
+            <select id="sel-midi-inst"></select>
+          </label>
+          <label class="fld">MIDI Input Apparaat
+            <select id="sel-midi-in"><option value="all">Alle MIDI Inputs</option></select>
+          </label>
+        </div>
+
+        <div class="piano-wrap"><div id="piano-bed" class="piano-bed"></div></div>
+
+        <!-- Akkoorden-Lezer & MIDI Learn CC -->
+        <div class="grid-2">
+          <div class="box">
+            <h3>Akkoorden-Lezer &amp; Speler</h3>
+            <div class="row">
+              <input id="in-chords" type="text" value="| Cmaj7 | Am7 | Dm7 | G7 |" style="flex:1;" class="mono" aria-label="Akkoordenschema" />
+              <select id="sel-chord-style" aria-label="Speelstijl">
+                <option value="block">Blok</option>
+                <option value="strum">Strum</option>
+                <option value="arp">Arpeggio</option>
+              </select>
+              <button type="button" id="btn-chord-parse" class="btn btn-sm btn-brand">Lees</button>
+              <button type="button" id="btn-chord-play" class="btn btn-sm btn-ray" aria-pressed="false">▶ Speel</button>
+            </div>
+            <div id="chord-buttons" class="row"></div>
+          </div>
+
+          <div class="box">
+            <h3>MIDI Learn CC-Faders</h3>
+            <div id="midi-cc-grid" class="grid-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 7: MUZIEKNOTATIE PRODUCER STUDIO & NOTITIEBLOKKEN
+           ===================================================================== -->
+      <section id="sec-notation" class="card">
+        <div class="row-between">
+          <h2 style="color: var(--brand);">7. Muzieknotatie Producer Studio &amp; Notitieblokken</h2>
+          <div class="row">
+            <select id="sel-clef" aria-label="Sleutel">
+              <option value="treble">G-Sleutel (Viool)</option>
+              <option value="bass">F-Sleutel (Bas)</option>
+            </select>
+            <button type="button" id="btn-not-play" class="btn btn-sm btn-brand">▶ Speel Partituur</button>
+            <button type="button" id="btn-not-undo" class="btn btn-sm">↶ Wissen</button>
+            <button type="button" id="btn-not-clear" class="btn btn-sm btn-madder">Alles Wissen</button>
+            <button type="button" id="btn-not-png" class="btn btn-sm btn-shell">Export PNG</button>
+          </div>
+        </div>
+
+        <canvas id="canvas-staff" width="880" height="155" style="cursor: pointer;" aria-label="Interactieve muzieknotenbalk"></canvas>
+        <div id="not-list" class="sub mono">Noten: C4 · E4 · G4 · C5</div>
+
+        <div class="grid-3">
+          <div class="box">
+            <div class="row-between"><h3>Songtekst</h3><button type="button" class="btn btn-sm btn-clr-note" data-t="note-lyrics">Wis</button></div>
+            <textarea id="note-lyrics" placeholder="Couplet, refrein, bridge..."></textarea>
+          </div>
+          <div class="box">
+            <div class="row-between"><h3>Akkoorden</h3><button type="button" class="btn btn-sm btn-clr-note" data-t="note-chords">Wis</button></div>
+            <textarea id="note-chords" class="mono" placeholder="| Cmaj7 | Am7 | Dm7 | G7 |"></textarea>
+          </div>
+          <div class="box">
+            <div class="row-between"><h3>Podcast Draaiboek</h3><button type="button" class="btn btn-sm btn-clr-note" data-t="note-script">Wis</button></div>
+            <textarea id="note-script" placeholder="00:00 Intro, 02:15 Gast voorstellen..."></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" id="btn-notes-save" class="btn btn-sm btn-brand">Bewaar Notities Lokaal</button>
+          <button type="button" id="btn-notes-export" class="btn btn-sm btn-ray">Export .TXT</button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODULE 8: WOLFRAM AUDIO SYNTH, MODULAIRE SYNTH & MASTER PLUGINS
+           ===================================================================== -->
+      <section id="sec-wolfram" class="card is-shell">
+        <div class="row-between">
+          <h2 style="color: var(--shell);">8. Wolfram AudioGenerator · Modulaire Synthesizer (VCO/VCF/LFO/ADSR)</h2>
+          <div class="row">
+            <button type="button" id="btn-wf-gen" class="btn btn-sm btn-brand">▶ Genereer &amp; Speel</button>
+            <button type="button" id="btn-wf-to-aud" class="btn btn-sm btn-ray">Stuur naar Audacity 4</button>
+          </div>
+        </div>
+
+        <div class="grid-3 box">
+          <label class="fld">Wolfram AudioGenerator Model
+            <select id="sel-wf-model">
+              <option value="sin">Oscillator: Sin</option>
+              <option value="saw">Oscillator: Sawtooth</option>
+              <option value="sqr">Oscillator: Square</option>
+              <option value="tri">Oscillator: Triangle</option>
+              <option value="white">Noise: White</option>
+              <option value="pink">Noise: Pink (1/f)</option>
+              <option value="brown">Noise: Brown (1/f²)</option>
+              <option value="color">Colored Noise {"Color", α}</option>
+              <option value="am">Amplitude Modulation (AM)</option>
+              <option value="fm">Frequency Modulation (FM)</option>
+              <option value="add">Additive (8 Harmonischen)</option>
+            </select>
+          </label>
+          <label class="fld">Frequentie: <span id="v-wf-f" class="mono">440 Hz</span><input id="s-wf-f" type="range" min="80" max="2000" step="10" value="440" /></label>
+          <label class="fld">Mod Index / Color α: <span id="v-wf-m" class="mono">1.0</span><input id="s-wf-m" type="range" min="-2" max="5" step="0.1" value="1.0" /></label>
+        </div>
+
+        <div class="box">
+          <div class="row-between">
+            <h3>Modulaire Synthesizer (Dual VCO · VCF · LFO · ADSR)</h3>
+            <div class="row">
+              <button type="button" id="btn-mod-vco2" class="btn btn-sm" aria-pressed="false">VCO 2: UIT</button>
+              <button type="button" id="btn-mod-vcf" class="btn btn-sm" aria-pressed="false">VCF Filter: UIT</button>
+              <button type="button" id="btn-mod-lfo" class="btn btn-sm" aria-pressed="false">LFO: UIT</button>
+              <button type="button" class="btn btn-sm btn-brand mod-play" data-m="48">C3</button>
+              <button type="button" class="btn btn-sm btn-brand mod-play" data-m="60">C4</button>
+              <button type="button" class="btn btn-sm btn-brand mod-play" data-m="64">E4</button>
+              <button type="button" class="btn btn-sm btn-brand mod-play" data-m="67">G4</button>
+            </div>
+          </div>
+          <div class="grid-4">
+            <label class="fld">VCF Cutoff: <span id="v-m-cut" class="mono">2400 Hz</span><input id="s-m-cut" type="range" min="150" max="10000" step="50" value="2400" /></label>
+            <label class="fld">LFO Rate: <span id="v-m-lfo" class="mono">4.0 Hz</span><input id="s-m-lfo" type="range" min="0.5" max="16" step="0.5" value="4.0" /></label>
+            <label class="fld">Attack: <span id="v-m-atk" class="mono">0.02s</span><input id="s-m-atk" type="range" min="0.005" max="1.0" step="0.01" value="0.02" /></label>
+            <label class="fld">Release: <span id="v-m-rel" class="mono">0.45s</span><input id="s-m-rel" type="range" min="0.05" max="2.0" step="0.05" value="0.45" /></label>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    Alleen voor persoonlijk gebruik door particulieren. Gebruik door bedrijven en overheden is niet toegestaan.
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =======================================================================
+         1. ZERO-INNERHTML DOM HELPERS & UTILITIES
+         ======================================================================= */
+      function el(tag, attrs, kids) {
+        const n = document.createElement(tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            const v = attrs[k];
+            if (k === "className") n.className = v;
+            else if (k === "text") n.textContent = String(v);
+            else if (k === "value") n.value = String(v);
+            else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
+            else if (v !== null && v !== undefined && v !== false) n.setAttribute(k, String(v));
+          });
+        }
+        if (kids !== undefined && kids !== null) {
+          (Array.isArray(kids) ? kids : [kids]).forEach(function (c) {
+            if (c !== null && c !== undefined && c !== false) {
+              n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+            }
+          });
+        }
+        return n;
+      }
+      function clearNode(n) { while (n && n.firstChild) n.removeChild(n.firstChild); }
+
+      let toastT = null;
+      function showToast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("is-open");
+        clearTimeout(toastT);
+        toastT = setTimeout(function () { t.classList.remove("is-open"); }, 3400);
+      }
+
+      function lockStereo(node) {
+        if (!node) return node;
+        try {
+          node.channelCountMode = "explicit";
+          node.channelCount = 2;
+          node.channelInterpretation = "speakers";
+        } catch (e) {}
+        return node;
+      }
+
+      async function sha256Hex(data) {
+        try {
+          const buf = typeof data === "string" ? new TextEncoder().encode(data) : (data instanceof ArrayBuffer ? data : await data.arrayBuffer());
+          const hash = await crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(hash)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+        } catch (e) { return "sha256-offline-unavailable"; }
+      }
+
+      function downloadBlob(blob, filename) {
+        const u = URL.createObjectURL(blob);
+        const a = el("a", { href: u, download: filename });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(u); }, 2000);
+      }
+
+      function midiFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+      const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+      function midiName(m) { return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+
+      /* =======================================================================
+         2. GLOBALE STUDIO STATE
+         ======================================================================= */
+      const state = {
+        ctx: null,
+        master: null,
+        recDest: null,
+        workletNode: null,
+        workletPeak: 0,
+        nodes: {},
+        isRecording: false,
+        recStart: 0,
+        recorder: null,
+        recChunks: [],
+        activeBuffer: null,
+        playSources: [],
+
+        // Module 1: Audacity 4
+        aud: {
+          tracks: [],
+          activeIdx: 0,
+          playhead: 0,
+          zoom: 1.0,
+          selStartPct: 0,
+          selEndPct: 100,
+          viewMode: "wave",
+          noiseFloor: 0.015,
+          undoStack: [],
+          redoStack: [],
+          markers: [{ t: 0, label: "Start" }],
+          tempo: 1.0,
+          pitch: 0,
+          fx: { eq: false, comp: false, lim: false, rev: false, dly: false, eqL: 0, eqM: 0, eqH: 0 }
+        },
+
+        // Module 2: Multi-Mic Podcast
+        pod: {
+          channels: [],
+          devices: [],
+          ducking: false,
+          recording: false,
+          recStart: 0,
+          recorder: null,
+          chunks: [],
+          lastBuffer: null,
+          polarIdx: 0
+        },
+
+        // Module 3: WebRTC Livestreamer
+        rtc: {
+          pcA: null, pcB: null, dcA: null, dcB: null,
+          statsTimer: null,
+          recording: false, recStart: 0, recorder: null, chunks: [], lastBlob: null, lastBytes: 0
+        },
+
+        // Module 4: Solid DB
+        solid: {
+          db: null,
+          folders: ["Opnames", "Podcasts", "Livestreams", "Gitaar & Drum", "MIDI & Synths"],
+          activeFolder: "Opnames",
+          syncOn: false
+        },
+
+        // Module 5: Gitaar & Drum
+        gtr: { hiZ: false, od: false, ch: false, dly: false, drive: 25, tone: 3600 },
+        drum: { bpm: 112, timer: null },
+
+        // Module 6: MIDI
+        midi: {
+          access: null, sysex: false, keys61: true, genre: "pop", inst: "polysynth",
+          chords: [], chordTimer: null, chordIdx: 0, chordStyle: "block",
+          learnSlot: -1,
+          ccSlots: [
+            { cc: 7, label: "Master Vol", val: 108 },
+            { cc: 74, label: "Filter Cutoff", val: 96 },
+            { cc: 91, label: "Galm Mix", val: 0 },
+            { cc: 14, label: "Gitaar Drive", val: 25 }
+          ]
+        },
+
+        // Module 7: Notatie
+        not: { clef: "treble", notes: [60, 64, 67, 72] },
+
+        // Module 8: Wolfram & Modular
+        wf: { buffer: null },
+        mod: { vco2: false, vcf: false, lfo: false, cut: 2400, lfoRate: 4.0, atk: 0.02, rel: 0.45 }
+      };
+
+      /* =======================================================================
+         3. WEB AUDIO ENGINE + INLINE AUDIOWORKLET (EXPLICIT 2CH STEREO)
+         ======================================================================= */
+      const WORKLET_CODE = [
+        "class ArchiefMeterProcessor extends AudioWorkletProcessor {",
+        "  constructor() { super(); this._n = 0; this._pk = 0; }",
+        "  process(inputs, outputs) {",
+        "    const inp = inputs[0], out = outputs[0];",
+        "    if (inp && out) {",
+        "      for (let c = 0; c < out.length; c++) {",
+        "        const src = inp[c] || inp[0];",
+        "        const dst = out[c];",
+        "        if (src && dst) {",
+        "          for (let i = 0; i < dst.length; i++) {",
+        "            const s = src[i];",
+        "            dst[i] = Math.max(-0.99, Math.min(0.99, s));",
+        "            const a = Math.abs(s); if (a > this._pk) this._pk = a;",
+        "          }",
+        "        }",
+        "      }",
+        "    }",
+        "    this._n++;",
+        "    if (this._n >= 16) { this.port.postMessage({ peak: this._pk }); this._n = 0; this._pk = 0; }",
+        "    return true;",
+        "  }",
+        "}",
+        "registerProcessor('archief-meter-proc', ArchiefMeterProcessor);"
+      ].join("\n");
+
+      async function initEngine() {
+        if (state.ctx) {
+          if (state.ctx.state === "suspended") await state.ctx.resume();
+          return;
+        }
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctor({ latencyHint: "interactive" });
+        state.ctx = ctx;
+
+        const master = lockStereo(ctx.createGain()); master.gain.value = 0.85;
+        const eqL = lockStereo(ctx.createBiquadFilter()); eqL.type = "lowshelf"; eqL.frequency.value = 120;
+        const eqM = lockStereo(ctx.createBiquadFilter()); eqM.type = "peaking"; eqM.frequency.value = 1200;
+        const eqH = lockStereo(ctx.createBiquadFilter()); eqH.type = "highshelf"; eqH.frequency.value = 6000;
+        const comp = lockStereo(ctx.createDynamicsCompressor()); comp.threshold.value = 0; comp.ratio.value = 1;
+        const lim = lockStereo(ctx.createDynamicsCompressor()); lim.threshold.value = 0; lim.ratio.value = 1;
+
+        const dlyNode = lockStereo(ctx.createDelay(1.0)); dlyNode.delayTime.value = 0.28;
+        const dlyWet = lockStereo(ctx.createGain()); dlyWet.gain.value = 0;
+        const dlyFb = lockStereo(ctx.createGain()); dlyFb.gain.value = 0.3;
+
+        const revConv = lockStereo(ctx.createConvolver());
+        const impLen = Math.floor(ctx.sampleRate * 1.4);
+        const imp = ctx.createBuffer(2, impLen, ctx.sampleRate);
+        for (let c = 0; c < 2; c++) {
+          const d = imp.getChannelData(c);
+          for (let i = 0; i < impLen; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / impLen, 2.4);
+        }
+        revConv.buffer = imp;
+        const revWet = lockStereo(ctx.createGain()); revWet.gain.value = 0;
+
+        const postBus = lockStereo(ctx.createGain());
+        const recDest = ctx.createMediaStreamDestination();
+
+        master.connect(eqL); eqL.connect(eqM); eqM.connect(eqH); eqH.connect(comp); comp.connect(lim);
+        lim.connect(postBus);
+        lim.connect(dlyNode); dlyNode.connect(dlyFb); dlyFb.connect(dlyNode); dlyNode.connect(dlyWet); dlyWet.connect(postBus);
+        lim.connect(revConv); revConv.connect(revWet); revWet.connect(postBus);
+
+        // Inline AudioWorklet (met veilige fallback als browser Worklet blokkeert)
+        let workletOk = false;
+        if (ctx.audioWorklet) {
+          try {
+            const url = URL.createObjectURL(new Blob([WORKLET_CODE], { type: "application/javascript" }));
+            await ctx.audioWorklet.addModule(url);
+            URL.revokeObjectURL(url);
+            const wn = lockStereo(new AudioWorkletNode(ctx, "archief-meter-proc", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] }));
+            wn.port.onmessage = function (ev) { if (ev.data) state.workletPeak = ev.data.peak; };
+            postBus.connect(wn);
+            wn.connect(ctx.destination);
+            wn.connect(recDest);
+            state.workletNode = wn;
+            workletOk = true;
+          } catch (e) {}
+        }
+        if (!workletOk) {
+          postBus.connect(ctx.destination);
+          postBus.connect(recDest);
+        }
+
+        const midiFilter = lockStereo(ctx.createBiquadFilter()); midiFilter.type = "lowpass"; midiFilter.frequency.value = 5600;
+        midiFilter.connect(master);
+
+        state.master = master;
+        state.recDest = recDest;
+        state.nodes = { eqL, eqM, eqH, comp, lim, dlyWet, revWet, postBus, midiFilter };
+
+        document.getElementById("pill-engine").textContent = (ctx.sampleRate / 1000).toFixed(1) + "kHz · " + (workletOk ? "Worklet" : "2ch");
+        const be = document.getElementById("btn-engine");
+        be.textContent = "Engine Actief"; be.classList.add("is-active");
+        applyMasterFx();
+        showToast("Audio Engine gestart (" + ctx.sampleRate + " Hz · Explicit 2ch Stereo).");
+      }
+
+      function applyMasterFx() {
+        if (!state.ctx || !state.nodes.eqL) return;
+        const t = state.ctx.currentTime, fx = state.aud.fx, n = state.nodes;
+        n.eqL.gain.setTargetAtTime(fx.eq ? fx.eqL : 0, t, 0.02);
+        n.eqM.gain.setTargetAtTime(fx.eq ? fx.eqM : 0, t, 0.02);
+        n.eqH.gain.setTargetAtTime(fx.eq ? fx.eqH : 0, t, 0.02);
+        n.comp.threshold.setTargetAtTime(fx.comp ? -20 : 0, t, 0.02);
+        n.comp.ratio.setTargetAtTime(fx.comp ? 4 : 1, t, 0.02);
+        n.lim.threshold.setTargetAtTime(fx.lim ? -1.5 : 0, t, 0.02);
+        n.lim.ratio.setTargetAtTime(fx.lim ? 20 : 1, t, 0.02);
+        n.revWet.gain.setTargetAtTime(fx.rev ? 0.28 : 0, t, 0.02);
+        n.dlyWet.gain.setTargetAtTime(fx.dly ? 0.25 : 0, t, 0.02);
+      }
+
+      /* =======================================================================
+         4. AUDIO ENCODERS (WAV 16/24/32F, AIFF, AU, RAW PCM, WEBM, OGG, MP4)
+         ======================================================================= */
+      function encodeWav(ab, bits) {
+        const ch = 2, sr = ab.sampleRate, fr = ab.length;
+        const isFloat = bits === 32;
+        const bps = bits / 8, al = ch * bps, ds = fr * al;
+        const buf = new ArrayBuffer(44 + ds), v = new DataView(buf);
+        const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + ds, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true);
+        v.setUint16(20, isFloat ? 3 : 1, true); v.setUint16(22, ch, true); v.setUint32(24, sr, true); v.setUint32(28, sr * al, true);
+        v.setUint16(32, al, true); v.setUint16(34, bits, true); ws(36, "data"); v.setUint32(40, ds, true);
+        const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+        let off = 44;
+        for (let i = 0; i < fr; i++) {
+          [L[i], R[i]].forEach(function (val) {
+            const s = Math.max(-1, Math.min(1, val));
+            if (isFloat) { v.setFloat32(off, s, true); off += 4; }
+            else if (bits === 24) {
+              const x = Math.round(s < 0 ? s * 0x800000 : s * 0x7FFFFF);
+              v.setUint8(off, x & 255); v.setUint8(off + 1, (x >> 8) & 255); v.setUint8(off + 2, (x >> 16) & 255); off += 3;
+            } else { v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2; }
+          });
+        }
+        return new Blob([buf], { type: "audio/wav" });
+      }
+
+      function encodeAiff(ab) {
+        const ch = 2, fr = ab.length, sr = ab.sampleRate, ds = fr * ch * 2;
+        const buf = new ArrayBuffer(54 + ds), v = new DataView(buf);
+        const ws = function (o, s) { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "FORM"); v.setUint32(4, 46 + ds, false); ws(8, "AIFF");
+        ws(12, "COMM"); v.setUint32(16, 18, false); v.setUint16(20, ch, false); v.setUint32(22, fr, false); v.setUint16(26, 16, false);
+        // 80-bit IEEE 754 extended sampleRate (48000/44100)
+        const exp = Math.floor(Math.log2(sr));
+        v.setUint16(28, 16383 + exp, false);
+        v.setUint32(30, Math.round(sr * Math.pow(2, 31 - exp)), false);
+        v.setUint32(34, 0, false);
+        ws(38, "SSND"); v.setUint32(42, ds + 8, false); v.setUint32(46, 0, false); v.setUint32(50, 0, false);
+        const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+        let off = 54;
+        for (let i = 0; i < fr; i++) {
+          v.setInt16(off, Math.max(-1, Math.min(1, L[i])) * 0x7FFF, false); off += 2;
+          v.setInt16(off, Math.max(-1, Math.min(1, R[i])) * 0x7FFF, false); off += 2;
+        }
+        return new Blob([buf], { type: "audio/aiff" });
+      }
+
+      function encodeAu(ab) {
+        const ch = 2, fr = ab.length, sr = ab.sampleRate, ds = fr * ch * 2;
+        const buf = new ArrayBuffer(24 + ds), v = new DataView(buf);
+        v.setUint32(0, 0x2e736e64, false); // .snd
+        v.setUint32(4, 24, false); v.setUint32(8, ds, false); v.setUint32(12, 3, false); // 16-bit linear PCM
+        v.setUint32(16, sr, false); v.setUint32(20, ch, false);
+        const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+        let off = 24;
+        for (let i = 0; i < fr; i++) {
+          v.setInt16(off, Math.max(-1, Math.min(1, L[i])) * 0x7FFF, false); off += 2;
+          v.setInt16(off, Math.max(-1, Math.min(1, R[i])) * 0x7FFF, false); off += 2;
+        }
+        return new Blob([buf], { type: "audio/basic" });
+      }
+
+      function encodeRawPcm(ab) {
+        const L = ab.getChannelData(0), R = ab.numberOfChannels > 1 ? ab.getChannelData(1) : L;
+        const out = new Int16Array(ab.length * 2);
+        for (let i = 0; i < ab.length; i++) {
+          out[i * 2] = Math.max(-1, Math.min(1, L[i])) * 0x7FFF;
+          out[i * 2 + 1] = Math.max(-1, Math.min(1, R[i])) * 0x7FFF;
+        }
+        return new Blob([out.buffer], { type: "application/octet-stream" });
+      }
+
+      function pickRecorderMime(pref) {
+        if (typeof MediaRecorder === "undefined") return "";
+        const map = {
+          webm: ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"],
+          ogg:  ["audio/ogg;codecs=opus", "audio/ogg", "audio/webm;codecs=opus"],
+          mp4:  ["audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/webm;codecs=opus"]
+        };
+        const list = map[pref] || map.webm;
+        for (let i = 0; i < list.length; i++) {
+          if (MediaRecorder.isTypeSupported(list[i])) return list[i];
+        }
+        return "";
+      }
+
+      async function transcodeBufferViaRecorder(ab, pref, bitrate) {
+        await initEngine();
+        const mime = pickRecorderMime(pref);
+        if (!mime) return null;
+        return new Promise(function (resolve) {
+          const dest = state.ctx.createMediaStreamDestination();
+          const src = state.ctx.createBufferSource();
+          src.buffer = ab;
+          src.connect(dest);
+          const chunks = [];
+          const opts = { mimeType: mime };
+          if (bitrate) opts.audioBitsPerSecond = bitrate;
+          const mr = new MediaRecorder(dest.stream, opts);
+          mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) chunks.push(e.data); };
+          mr.onstop = function () { resolve(new Blob(chunks, { type: mime })); };
+          mr.start();
+          src.start();
+          src.onended = function () { setTimeout(function () { if (mr.state !== "inactive") mr.stop(); }, 80); };
+        });
+      }
+
+      function cloneAudioBuffer(ab) {
+        if (!ab || !state.ctx) return null;
+        const nb = state.ctx.createBuffer(ab.numberOfChannels, ab.length, ab.sampleRate);
+        for (let c = 0; c < ab.numberOfChannels; c++) nb.getChannelData(c).set(ab.getChannelData(c));
+        return nb;
+      }
+
+      /* =======================================================================
+         5. MODULE 1: AUDACITY 4 AUDIO EDITOR & MULTITRACK TIMELINE
+         ======================================================================= */
+      function getActiveAudTrack() { return state.aud.tracks[state.aud.activeIdx] || null; }
+
+      function pushAudUndo() {
+        const tr = getActiveAudTrack();
+        if (!tr || !tr.buffer) return;
+        state.aud.undoStack.push({ idx: state.aud.activeIdx, buf: cloneAudioBuffer(tr.buffer) });
+        if (state.aud.undoStack.length > 15) state.aud.undoStack.shift();
+        state.aud.redoStack = [];
+      }
+
+      function addAudTrack(name, buffer) {
+        state.aud.tracks.push({
+          id: Date.now() + Math.random(),
+          name: name || ("Spoor " + (state.aud.tracks.length + 1)),
+          buffer: buffer || null,
+          mute: false, solo: false, gain: 0.9, pan: 0
+        });
+        state.aud.activeIdx = state.aud.tracks.length - 1;
+        renderAudTracks();
+        drawAudTimeline();
+      }
+
+      function renderAudTracks() {
+        const list = document.getElementById("aud-tracks-list");
+        clearNode(list);
+        document.getElementById("aud-track-count").textContent = state.aud.tracks.length + " Spoor/Sporen";
+        state.aud.tracks.forEach(function (tr, i) {
+          const isAct = i === state.aud.activeIdx;
+          const row = el("div", { className: "row-between box", style: isAct ? "border-color: var(--ray);" : "" }, [
+            el("div", { className: "row" }, [
+              el("button", {
+                type: "button", className: "btn btn-sm" + (isAct ? " is-active" : ""), text: tr.name,
+                onClick: function () { state.aud.activeIdx = i; renderAudTracks(); drawAudTimeline(); }
+              }),
+              el("span", { className: "sub mono", text: tr.buffer ? tr.buffer.duration.toFixed(2) + "s" : "Leeg" })
+            ]),
+            el("div", { className: "row" }, [
+              el("button", {
+                type: "button", className: "btn btn-sm" + (tr.mute ? " btn-madder is-active" : ""), text: "M", title: "Mute",
+                onClick: function () { tr.mute = !tr.mute; renderAudTracks(); }
+              }),
+              el("button", {
+                type: "button", className: "btn btn-sm" + (tr.solo ? " btn-ray is-active" : ""), text: "S", title: "Solo",
+                onClick: function () { tr.solo = !tr.solo; renderAudTracks(); }
+              }),
+              el("label", { className: "sub", text: "Gain" }),
+              el("input", {
+                type: "range", min: 0, max: 1.5, step: 0.05, value: tr.gain, style: "width:76px;",
+                onInput: function (e) { tr.gain = parseFloat(e.target.value); }
+              }),
+              el("label", { className: "sub", text: "Pan" }),
+              el("input", {
+                type: "range", min: -1, max: 1, step: 0.1, value: tr.pan, style: "width:66px;",
+                onInput: function (e) { tr.pan = parseFloat(e.target.value); }
+              })
+            ])
+          ]);
+          list.appendChild(row);
+        });
+      }
+
+      function renderAudMarkers() {
+        const list = document.getElementById("aud-markers-list");
+        clearNode(list);
+        state.aud.markers.forEach(function (m, idx) {
+          list.appendChild(el("div", { className: "row-between", style: "padding: 2px 4px; border-bottom: 1px solid var(--border);" }, [
+            el("span", { className: "mono sub", text: m.t.toFixed(2) + "s — " + m.label }),
+            el("button", {
+              type: "button", className: "btn btn-sm", style: "min-height:28px; padding:2px 8px;", text: "×",
+              onClick: function () { state.aud.markers.splice(idx, 1); renderAudMarkers(); drawAudTimeline(); }
+            })
+          ]));
+        });
+      }
+
+      function drawAudTimeline() {
+        const cv = document.getElementById("canvas-aud-timeline");
+        const ctx = cv.getContext("2d");
+        const w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Tijdliniaal
+        ctx.fillStyle = "#F0ECE4"; ctx.fillRect(0, 0, w, 22);
+        ctx.strokeStyle = "#767067"; ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(w, 22); ctx.stroke();
+
+        const tr = getActiveAudTrack();
+        const buf = tr && tr.buffer;
+        if (!buf) {
+          ctx.fillStyle = "#3A3F47"; ctx.font = "bold 13px monospace";
+          ctx.fillText("Geen audio op actief spoor — Klik 'Demo Spoor', 'Laad Audio' of neem op met ● Master REC", 16, h / 2);
+          return;
+        }
+
+        const dur = buf.duration / state.aud.zoom;
+        ctx.fillStyle = "#11151C"; ctx.font = "11px monospace";
+        for (let i = 0; i <= 10; i++) {
+          const x = (i / 10) * w;
+          ctx.fillText(((i / 10) * dur).toFixed(2) + "s", x + 3, 15);
+        }
+
+        const data = buf.getChannelData(0);
+        const visSamples = Math.max(256, Math.floor(data.length / state.aud.zoom));
+
+        if (state.aud.viewMode === "wave") {
+          const step = Math.max(1, Math.floor(visSamples / w));
+          ctx.fillStyle = "#1B4332";
+          for (let x = 0; x < w; x++) {
+            let pk = 0;
+            for (let j = 0; j < step; j += 4) {
+              const v = Math.abs(data[x * step + j] || 0);
+              if (v > pk) pk = v;
+            }
+            const bh = Math.max(1, pk * (h - 32));
+            ctx.fillRect(x, 22 + ((h - 22) - bh) / 2, 1, bh);
+          }
+        } else {
+          // Spectrogram (FFT-achtige bandweergave)
+          const cols = 120, bands = 24, cw = w / cols, bh = (h - 22) / bands;
+          const hop = Math.max(64, Math.floor(visSamples / cols));
+          for (let c = 0; c < cols; c++) {
+            const start = c * hop;
+            for (let b = 0; b < bands; b++) {
+              let re = 0, im = 0, N = 48;
+              for (let n = 0; n < N; n++) {
+                const s = data[start + n] || 0;
+                const ang = (2 * Math.PI * (b + 1) * n) / N;
+                re += s * Math.cos(ang); im -= s * Math.sin(ang);
+              }
+              const mag = Math.min(1, Math.hypot(re, im) / 10);
+              const r = Math.round(mag * 220), g = Math.round(mag * 90), bl = Math.round((1 - mag) * 140);
+              ctx.fillStyle = "rgb(" + r + "," + g + "," + bl + ")";
+              ctx.fillRect(c * cw, h - (b + 1) * bh, cw + 1, bh + 1);
+            }
+          }
+        }
+
+        // Selectie overlay
+        const sx = (state.aud.selStartPct / 100) * w;
+        const ex = (state.aud.selEndPct / 100) * w;
+        ctx.fillStyle = "rgba(22, 48, 107, 0.18)";
+        ctx.fillRect(Math.min(sx, ex), 22, Math.abs(ex - sx), h - 22);
+
+        // Hoofdstukmarkers
+        state.aud.markers.forEach(function (m) {
+          const mx = (m.t / dur) * w;
+          if (mx >= 0 && mx <= w) {
+            ctx.strokeStyle = "#57362E"; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(mx, 22); ctx.lineTo(mx, h); ctx.stroke();
+          }
+        });
+
+        // Playhead
+        const px = Math.min(w, (state.aud.playhead / dur) * w);
+        ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+
+        document.getElementById("aud-info").textContent = "Playhead: " + state.aud.playhead.toFixed(2) + "s · Duur: " + buf.duration.toFixed(2) + "s · Zoom: " + state.aud.zoom.toFixed(1) + "×";
+        document.getElementById("v-aud-s").textContent = ((state.aud.selStartPct / 100) * buf.duration).toFixed(2) + "s";
+        document.getElementById("v-aud-e").textContent = ((state.aud.selEndPct / 100) * buf.duration).toFixed(2) + "s";
+      }
+
+      async function runAudOperation(op) {
+        await initEngine();
+        const tr = getActiveAudTrack();
+        if (!tr || !tr.buffer) { showToast("Laad of genereer eerst een spoor in Audacity 4."); return; }
+        const b = tr.buffer, sr = b.sampleRate;
+        const sP = Math.min(state.aud.selStartPct, state.aud.selEndPct) / 100;
+        const eP = Math.max(state.aud.selStartPct, state.aud.selEndPct) / 100;
+        const sF = Math.floor(sP * b.length), eF = Math.max(sF + 1, Math.floor(eP * b.length));
+
+        if (op === "noise-profile") {
+          const d = b.getChannelData(0);
+          let sum = 0, cnt = 0;
+          for (let i = sF; i < Math.min(b.length, sF + 4096); i++) { sum += Math.abs(d[i]); cnt++; }
+          state.aud.noiseFloor = Math.max(0.005, (sum / Math.max(1, cnt)) * 1.8);
+          showToast("Ruisprofiel vastgelegd (drempel: " + state.aud.noiseFloor.toFixed(4) + ").");
+          return;
+        }
+
+        pushAudUndo();
+
+        if (op === "split") {
+          const cut = Math.max(1, Math.min(b.length - 1, Math.floor(state.aud.playhead * sr)));
+          const b1 = state.ctx.createBuffer(b.numberOfChannels, cut, sr);
+          const b2 = state.ctx.createBuffer(b.numberOfChannels, b.length - cut, sr);
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            b1.getChannelData(c).set(b.getChannelData(c).subarray(0, cut));
+            b2.getChannelData(c).set(b.getChannelData(c).subarray(cut));
+          }
+          tr.buffer = b1;
+          addAudTrack(tr.name + " (Deel 2)", b2);
+          showToast("Spoor gesplitst bij " + state.aud.playhead.toFixed(2) + "s.");
+          return;
+        } else if (op === "trim") {
+          const nb = state.ctx.createBuffer(b.numberOfChannels, eF - sF, sr);
+          for (let c = 0; c < b.numberOfChannels; c++) nb.getChannelData(c).set(b.getChannelData(c).subarray(sF, eF));
+          tr.buffer = nb;
+        } else if (op === "silence") {
+          for (let c = 0; c < b.numberOfChannels; c++) b.getChannelData(c).fill(0, sF, eF);
+        } else if (op === "delete") {
+          const len = b.length - (eF - sF);
+          if (len < 16) { showToast("Kan niet het hele spoor wissen."); return; }
+          const nb = state.ctx.createBuffer(b.numberOfChannels, len, sr);
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const src = b.getChannelData(c), dst = nb.getChannelData(c);
+            dst.set(src.subarray(0, sF), 0); dst.set(src.subarray(eF), sF);
+          }
+          tr.buffer = nb;
+        } else if (op === "duplicate") {
+          addAudTrack(tr.name + " (Kopie)", cloneAudioBuffer(b));
+          showToast("Spoor gedupliceerd."); return;
+        } else if (op === "noise-reduce") {
+          const thr = state.aud.noiseFloor;
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) < thr) d[i] *= 0.15;
+          }
+        } else if (op === "truncate") {
+          const L = b.getChannelData(0), keep = [];
+          for (let i = 0; i < L.length; i++) if (Math.abs(L[i]) > 0.008) keep.push(i);
+          if (keep.length > 64) {
+            const nb = state.ctx.createBuffer(b.numberOfChannels, keep.length, sr);
+            for (let c = 0; c < b.numberOfChannels; c++) {
+              const src = b.getChannelData(c), dst = nb.getChannelData(c);
+              for (let k = 0; k < keep.length; k++) dst[k] = src[keep[k]];
+            }
+            tr.buffer = nb;
+          }
+        } else if (op === "norm-14" || op === "norm-16" || op === "norm-peak") {
+          const target = op === "norm-peak" ? 0.89 : (op === "norm-14" ? 0.72 : 0.60);
+          let pk = 0;
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]);
+          }
+          if (pk > 1e-4) {
+            const g = target / pk;
+            for (let c = 0; c < b.numberOfChannels; c++) {
+              const d = b.getChannelData(c);
+              for (let i = 0; i < d.length; i++) d[i] = Math.max(-0.99, Math.min(0.99, d[i] * g));
+            }
+          }
+        } else if (op === "amplify") {
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = 0; i < d.length; i++) d[i] = Math.max(-0.99, Math.min(0.99, d[i] * 1.41));
+          }
+        } else if (op === "fadein" || op === "fadeout") {
+          const n = Math.max(1, eF - sF);
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = 0; i < n; i++) d[sF + i] *= (op === "fadein" ? i / n : 1 - i / n);
+          }
+        } else if (op === "reverse") {
+          for (let c = 0; c < b.numberOfChannels; c++) b.getChannelData(c).reverse();
+        } else if (op === "invert") {
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = 0; i < d.length; i++) d[i] = -d[i];
+          }
+        } else if (op === "reverb-bake" || op === "delay-bake") {
+          const dSmp = Math.floor(sr * (op === "delay-bake" ? 0.24 : 0.045));
+          for (let c = 0; c < b.numberOfChannels; c++) {
+            const d = b.getChannelData(c);
+            for (let i = dSmp; i < d.length; i++) d[i] = Math.max(-0.99, Math.min(0.99, d[i] + d[i - dSmp] * 0.42));
+          }
+        }
+
+        state.activeBuffer = tr.buffer;
+        renderAudTracks();
+        drawAudTimeline();
+        showToast("Audacity 4 bewerking toegepast: " + op);
+      }
+
+      /* =======================================================================
+         6. MODULE 2: MULTI-MIC PODCAST STUDIO & EXPORT NAAR ALLE FORMATEN
+         ======================================================================= */
+      function createPodChannel(name) {
+        state.pod.channels.push({
+          id: state.pod.channels.length + 1,
+          name: name,
+          deviceId: "sim",
+          on: false, mute: false, solo: false,
+          gain: 1.0, pan: 0, hpf: 90, dehum: false, gate: false, comp: false,
+          polarAlpha: 0.50, polarAngle: 0,
+          stream: null, simTimer: null, nodes: null, vu: 0
+        });
+      }
+
+      function drawPodPolar() {
+        const ch = state.pod.channels[state.pod.polarIdx] || state.pod.channels[0];
+        if (!ch) return;
+        const cv = document.getElementById("canvas-pod-polar");
+        const ctx = cv.getContext("2d");
+        const w = cv.width, h = cv.height, cx = w / 2, cy = h / 2, R = 64;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "#CBD5E1";
+        [0.33, 0.66, 1].forEach(function (f) { ctx.beginPath(); ctx.arc(cx, cy, R * f, 0, Math.PI * 2); ctx.stroke(); });
+        const a = ch.polarAlpha, st = (ch.polarAngle * Math.PI) / 180;
+        ctx.beginPath();
+        for (let i = 0; i <= 360; i += 3) {
+          const th = (i * Math.PI) / 180;
+          const g = Math.abs(a + (1 - a) * Math.cos(th - st));
+          const x = cx + R * g * Math.cos(th), y = cy + R * g * Math.sin(th);
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fillStyle = "rgba(163,28,28,0.20)"; ctx.fill();
+        ctx.strokeStyle = "#A31C1C"; ctx.lineWidth = 2.4; ctx.stroke();
+        document.getElementById("pod-polar-label").textContent = ch.name + " (α=" + a.toFixed(2) + " · " + ch.polarAngle + "°)";
+      }
+
+      function renderPodMics() {
+        const grid = document.getElementById("pod-mics-grid");
+        clearNode(grid);
+        state.pod.channels.forEach(function (ch, idx) {
+          const devSel = el("select", {
+            "aria-label": "Microfoon voor " + ch.name,
+            onChange: function (e) { ch.deviceId = e.target.value; }
+          }, [el("option", { value: "sim", text: "Stem-Simulator (Offline Test)" })].concat(
+            state.pod.devices.map(function (d, di) {
+              return el("option", { value: d.deviceId, text: d.label || ("Microfoon " + (di + 1)) });
+            })
+          ));
+          devSel.value = ch.deviceId;
+
+          const card = el("div", { className: "box" + (ch.on ? "" : " is-off") }, [
+            el("div", { className: "row-between" }, [
+              el("strong", { text: "🎙 " + ch.name }),
+              el("div", { className: "row" }, [
+                el("button", {
+                  type: "button", className: "btn btn-sm" + (ch.on ? " is-active" : ""), "aria-pressed": String(ch.on),
+                  text: ch.on ? "AAN" : "UIT",
+                  onClick: function () { togglePodMic(ch); }
+                }),
+                el("button", {
+                  type: "button", className: "btn btn-sm" + (ch.mute ? " btn-madder is-active" : ""), text: "M",
+                  onClick: function () { ch.mute = !ch.mute; updatePodNodes(ch); renderPodMics(); }
+                }),
+                el("button", {
+                  type: "button", className: "btn btn-sm" + (ch.solo ? " btn-ray is-active" : ""), text: "S",
+                  onClick: function () { ch.solo = !ch.solo; state.pod.channels.forEach(updatePodNodes); renderPodMics(); }
+                })
+              ])
+            ]),
+            devSel,
+            el("div", { className: "row" }, [
+              [["Omni",1.0],["Cardioïde",0.5],["Super",0.37],["Hyper",0.25],["Acht",0.0]].map(function (p) {
+                return el("button", {
+                  type: "button", className: "btn btn-sm" + (Math.abs(ch.polarAlpha - p[1]) < 0.02 ? " is-active" : ""),
+                  style: "min-height:34px; padding:3px 7px; font-size:0.72rem;", text: p[0],
+                  onClick: function () { ch.polarAlpha = p[1]; state.pod.polarIdx = idx; drawPodPolar(); renderPodMics(); }
+                });
+              })
+            ].flat()),
+            el("div", { className: "grid-3" }, [
+              el("label", { className: "fld", text: "Gain " + ch.gain.toFixed(1) + "×" }, [
+                el("input", { type: "range", min: 0, max: 2.5, step: 0.1, value: ch.gain, onInput: function (e) { ch.gain = parseFloat(e.target.value); updatePodNodes(ch); } })
+              ]),
+              el("label", { className: "fld", text: "HPF " + ch.hpf + "Hz" }, [
+                el("input", { type: "range", min: 60, max: 250, step: 10, value: ch.hpf, onInput: function (e) { ch.hpf = parseInt(e.target.value, 10); updatePodNodes(ch); } })
+              ]),
+              el("label", { className: "fld", text: "Hoek " + ch.polarAngle + "°" }, [
+                el("input", { type: "range", min: -180, max: 180, step: 10, value: ch.polarAngle, onInput: function (e) { ch.polarAngle = parseInt(e.target.value, 10); state.pod.polarIdx = idx; drawPodPolar(); } })
+              ])
+            ]),
+            el("div", { className: "row" }, [
+              el("button", {
+                type: "button", className: "btn btn-sm" + (ch.dehum ? " is-active" : ""), style: "min-height:34px;",
+                text: "De-Hum 50Hz: " + (ch.dehum ? "AAN" : "UIT"),
+                onClick: function () { ch.dehum = !ch.dehum; updatePodNodes(ch); renderPodMics(); }
+              }),
+              el("button", {
+                type: "button", className: "btn btn-sm" + (ch.comp ? " is-active" : ""), style: "min-height:34px;",
+                text: "Voice Comp: " + (ch.comp ? "AAN" : "UIT"),
+                onClick: function () { ch.comp = !ch.comp; updatePodNodes(ch); renderPodMics(); }
+              })
+            ]),
+            el("div", { className: "vu-track" }, [el("div", { className: "vu-fill", id: "vu-pod-ch-" + ch.id })])
+          ]);
+          grid.appendChild(card);
+        });
+      }
+
+      function updatePodNodes(ch) {
+        if (!ch.nodes || !state.ctx) return;
+        const anySolo = state.pod.channels.some(function (x) { return x.solo; });
+        const audible = ch.on && !ch.mute && (!anySolo || ch.solo);
+        const duckFactor = (state.pod.ducking && ch.id > 1) ? 0.35 : 1.0;
+        const t = state.ctx.currentTime;
+        ch.nodes.gain.gain.setTargetAtTime(audible ? ch.gain * duckFactor : 0, t, 0.02);
+        ch.nodes.hpf.frequency.setTargetAtTime(ch.hpf, t, 0.02);
+        ch.nodes.hum.type = ch.dehum ? "notch" : "allpass";
+        if (ch.dehum) { ch.nodes.hum.frequency.value = 50; ch.nodes.hum.Q.value = 20; }
+        ch.nodes.comp.threshold.setTargetAtTime(ch.comp ? -22 : 0, t, 0.02);
+        ch.nodes.comp.ratio.setTargetAtTime(ch.comp ? 4 : 1, t, 0.02);
+      }
+
+      async function togglePodMic(ch) {
+        await initEngine();
+        if (ch.on) {
+          ch.on = false;
+          if (ch.stream) { ch.stream.getTracks().forEach(function (t) { t.stop(); }); ch.stream = null; }
+          if (ch.simTimer) { clearInterval(ch.simTimer); ch.simTimer = null; }
+          updatePodNodes(ch); renderPodMics(); return;
+        }
+        const ctx = state.ctx;
+        const gain = lockStereo(ctx.createGain());
+        const hpf = lockStereo(ctx.createBiquadFilter()); hpf.type = "highpass";
+        const hum = lockStereo(ctx.createBiquadFilter()); hum.type = "allpass";
+        const comp = lockStereo(ctx.createDynamicsCompressor());
+        const an = lockStereo(ctx.createAnalyser()); an.fftSize = 256;
+        gain.connect(hpf); hpf.connect(hum); hum.connect(comp); comp.connect(an); an.connect(state.master);
+        ch.nodes = { gain, hpf, hum, comp, an };
+
+        if (ch.deviceId === "sim") {
+          ch.on = true;
+          const baseF = 125 + ch.id * 38;
+          ch.simTimer = setInterval(function () {
+            if (!ch.on) return;
+            const o = ctx.createOscillator(), g = lockStereo(ctx.createGain());
+            o.type = "triangle"; o.frequency.value = baseF + (Math.random() * 26 - 13);
+            const now = ctx.currentTime;
+            g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.14, now + 0.05); g.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+            o.connect(g); g.connect(gain); o.start(now); o.stop(now + 0.38);
+          }, 680 + ch.id * 110);
+        } else {
+          try {
+            const st = await navigator.mediaDevices.getUserMedia({
+              audio: { deviceId: { ideal: ch.deviceId }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 }
+            });
+            ch.stream = st; ch.on = true;
+            ctx.createMediaStreamSource(st).connect(gain);
+          } catch (e) { showToast("Kon microfoon niet openen voor " + ch.name); }
+        }
+        updatePodNodes(ch); renderPodMics();
+      }
+
+      async function scanPodMics() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+          showToast("MediaDevices API niet beschikbaar."); return;
+        }
+        try {
+          if (navigator.permissions && navigator.permissions.query) {
+            const perm = await navigator.permissions.query({ name: "microphone" });
+            document.getElementById("pod-perm-pill").textContent = "Mic Permissie: " + perm.state;
+          }
+          const st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 2 } });
+          st.getTracks().forEach(function (t) { t.stop(); });
+          state.pod.devices = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === "audioinput"; });
+          document.getElementById("pod-perm-pill").textContent = state.pod.devices.length + " Microfoon(s) gevonden";
+          renderPodMics();
+          showToast(state.pod.devices.length + " microfoon(s) gedetecteerd.");
+        } catch (e) {
+          document.getElementById("pod-perm-pill").textContent = "Mic Permissie: Geweigerd";
+          showToast("Microfoontoegang geweigerd (gebruik de ingebouwde Stem-Simulator).");
+        }
+      }
+
+      /* =======================================================================
+         7. MODULE 3: WEBRTC LIVESTREAMER (SERVERLESS) & OPSLAAN IN SOLID
+         ======================================================================= */
+      function mungeOpusStereoSdp(sdp, bitrate) {
+        return sdp.replace(/a=fmtp:(\d+)\s+([^\r\n]+)/g, function (m, pt, params) {
+          if (params.indexOf("minptime") === -1 && params.indexOf("useinbandfec") === -1) return m;
+          let p = params.replace(/stereo=\d;?\s*/g, "").replace(/sprop-stereo=\d;?\s*/g, "").replace(/maxaveragebitrate=\d+;?\s*/g, "");
+          return "a=fmtp:" + pt + " " + p + ";stereo=1;sprop-stereo=1;useinbandfec=1;maxaveragebitrate=" + bitrate;
+        });
+      }
+
+      function appendRtcChat(msg) {
+        const b = document.getElementById("rtc-chat-log");
+        b.textContent = "[" + new Date().toLocaleTimeString() + "] " + msg + "\n" + b.textContent.slice(0, 700);
+      }
+
+      function closeRtc() {
+        if (state.rtc.statsTimer) { clearInterval(state.rtc.statsTimer); state.rtc.statsTimer = null; }
+        if (state.rtc.pcA) { try { state.rtc.pcA.close(); } catch (e) {} state.rtc.pcA = null; }
+        if (state.rtc.pcB) { try { state.rtc.pcB.close(); } catch (e) {} state.rtc.pcB = null; }
+        state.rtc.dcA = null; state.rtc.dcB = null;
+        document.getElementById("rtc-status-pill").textContent = "Status: Offline";
+      }
+
+      function startRtcStatsLoop(pc) {
+        if (state.rtc.statsTimer) clearInterval(state.rtc.statsTimer);
+        state.rtc.statsTimer = setInterval(async function () {
+          if (!pc || pc.connectionState === "closed") return;
+          try {
+            const stats = await pc.getStats();
+            let rtt = "—", jitter = "—", pkts = 0, bytes = 0;
+            stats.forEach(function (r) {
+              if (r.type === "outbound-rtp" && r.kind === "audio") { pkts = r.packetsSent || 0; bytes = r.bytesSent || 0; }
+              if (r.type === "remote-inbound-rtp" && r.kind === "audio") {
+                if (r.roundTripTime !== undefined) rtt = (r.roundTripTime * 1000).toFixed(1);
+                if (r.jitter !== undefined) jitter = (r.jitter * 1000).toFixed(2);
+              }
+            });
+            document.getElementById("rtc-stats-box").textContent =
+              "RTT: " + rtt + " ms | Jitter: " + jitter + " ms | Packets: " + pkts + " | Bytes: " + bytes + " | ICE: " + pc.iceConnectionState + " | Conn: " + pc.connectionState;
+          } catch (e) {}
+        }, 1000);
+      }
+
+      async function createRtcSender() {
+        await initEngine();
+        closeRtc();
+        const pcA = new RTCPeerConnection({ iceServers: [] });
+        state.rtc.pcA = pcA;
+        const track = state.recDest.stream.getAudioTracks()[0];
+        if (track) {
+          const sender = pcA.addTrack(track, state.recDest.stream);
+          try {
+            const params = sender.getParameters();
+            if (!params.encodings) params.encodings = [{}];
+            params.encodings[0].maxBitrate = parseInt(document.getElementById("sel-rtc-bitrate").value, 10);
+            await sender.setParameters(params);
+          } catch (e) {}
+        }
+        const dcA = pcA.createDataChannel("studio-live");
+        state.rtc.dcA = dcA;
+        dcA.onopen = function () { appendRtcChat("DataChannel Zender A GEOPEND."); };
+        dcA.onmessage = function (ev) { appendRtcChat("Ontvangen (A): " + ev.data); };
+        return pcA;
+      }
+
+      async function runRtcLoopback() {
+        const pcA = await createRtcSender();
+        const pcB = new RTCPeerConnection({ iceServers: [] });
+        state.rtc.pcB = pcB;
+        pcA.onicecandidate = function (e) { if (e.candidate && e.candidate.candidate) pcB.addIceCandidate(e.candidate).catch(function () {}); };
+        pcB.onicecandidate = function (e) { if (e.candidate && e.candidate.candidate) pcA.addIceCandidate(e.candidate).catch(function () {}); };
+        pcB.ondatachannel = function (ev) {
+          state.rtc.dcB = ev.channel;
+          ev.channel.onmessage = function (m) { appendRtcChat("Ontvanger B ontving: " + m.data); };
+        };
+
+        const br = parseInt(document.getElementById("sel-rtc-bitrate").value, 10);
+        const offer = await pcA.createOffer();
+        offer.sdp = mungeOpusStereoSdp(offer.sdp, br);
+        await pcA.setLocalDescription(offer);
+        await pcB.setRemoteDescription(offer);
+        const answer = await pcB.createAnswer();
+        answer.sdp = mungeOpusStereoSdp(answer.sdp, br);
+        await pcB.setLocalDescription(answer);
+        await pcA.setRemoteDescription(answer);
+
+        document.getElementById("ta-rtc-offer").value = offer.sdp;
+        document.getElementById("ta-rtc-answer").value = answer.sdp;
+        document.getElementById("rtc-offer-hash").textContent = "SHA-256: " + (await sha256Hex(offer.sdp));
+        document.getElementById("rtc-answer-hash").textContent = "SHA-256: " + (await sha256Hex(answer.sdp));
+        document.getElementById("rtc-status-pill").textContent = "Status: Loopback A ↔ B Actief";
+        startRtcStatsLoop(pcA);
+        showToast("WebRTC Loopback A ↔ B actief (Opus Stereo " + Math.round(br / 1000) + " kbps).");
+      }
+
+      /* =======================================================================
+         8. MODULE 4: W3C SOLID UI & INDEXEDDB DATABASE
+         ======================================================================= */
+      function openSolidDb() {
+        return new Promise(function (resolve) {
+          if (state.solid.db) { resolve(state.solid.db); return; }
+          try {
+            const req = indexedDB.open("ArchiefmaatjeProSolidDB", 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains("items")) db.createObjectStore("items", { keyPath: "id", autoIncrement: true });
+            };
+            req.onsuccess = function (e) { state.solid.db = e.target.result; resolve(state.solid.db); };
+            req.onerror = function () { resolve(null); };
+          } catch (e) { resolve(null); }
+        });
+      }
+
+      function buildSolidTurtle(items) {
+        const lines = [
+          "@prefix ldp: <http://www.w3.org/ns/ldp#>.",
+          "@prefix schema: <https://schema.org/>.",
+          "@prefix dcterms: <http://purl.org/dc/terms/>.",
+          "",
+          "<./" + encodeURIComponent(state.solid.activeFolder) + "/> a ldp:BasicContainer ;",
+          "  dcterms:title \"" + state.solid.activeFolder + "\" ;"
+        ];
+        items.forEach(function (it) {
+          lines.push("  ldp:contains <./" + encodeURIComponent(it.name) + "> ;");
+        });
+        lines.push("  dcterms:modified \"" + new Date().toISOString() + "\" .");
+        items.forEach(function (it) {
+          lines.push("");
+          lines.push("<./" + encodeURIComponent(it.name) + "> a schema:AudioObject ;");
+          lines.push("  dcterms:title \"" + it.name + "\" ;");
+          lines.push("  dcterms:created \"" + new Date(it.ts).toISOString() + "\" ;");
+          lines.push("  schema:encodingFormat \"" + (it.mime || "audio/wav") + "\" ;");
+          lines.push("  schema:sha256 \"" + (it.sha256 || "n/a") + "\" .");
+        });
+        return lines.join("\n");
+      }
+
+      function renderSolidFolders() {
+        const bar = document.getElementById("solid-folders-bar");
+        clearNode(bar);
+        state.solid.folders.forEach(function (f) {
+          bar.appendChild(el("button", {
+            type: "button", className: "btn btn-sm" + (f === state.solid.activeFolder ? " is-active" : ""), text: "📁 " + f,
+            onClick: function () { state.solid.activeFolder = f; renderSolidFolders(); renderSolidFiles(); }
+          }));
+        });
+      }
+
+      async function renderSolidFiles() {
+        const list = document.getElementById("solid-files-list");
+        clearNode(list);
+        const db = await openSolidDb();
+        if (!db) { list.appendChild(el("div", { className: "box", text: "IndexedDB niet beschikbaar." })); return; }
+        const tx = db.transaction("items", "readonly");
+        const req = tx.objectStore("items").getAll();
+        req.onsuccess = function () {
+          const items = (req.result || []).filter(function (x) { return x.folder === state.solid.activeFolder; });
+          document.getElementById("solid-ttl-preview").textContent = buildSolidTurtle(items);
+          if (!items.length) {
+            list.appendChild(el("div", { className: "box sub", text: "Map '" + state.solid.activeFolder + "' is leeg. Bewaar een opname, podcast of livestream." }));
+            return;
+          }
+          items.forEach(function (it) {
+            list.appendChild(el("div", { className: "row-between box" }, [
+              el("div", { className: "col", style: "gap:2px;" }, [
+                el("strong", { className: "mono", text: "🎵 " + it.name }),
+                el("span", { className: "sub mono", text: new Date(it.ts).toLocaleString() + " · SHA-256: " + (it.sha256 || "—").slice(0, 16) + "…" })
+              ]),
+              el("div", { className: "row" }, [
+                el("button", {
+                  type: "button", className: "btn btn-sm btn-ray", text: "Laad in Audacity 4",
+                  onClick: async function () {
+                    await initEngine();
+                    try {
+                      const ab = await it.blob.arrayBuffer();
+                      const dec = await state.ctx.decodeAudioData(ab.slice(0));
+                      addAudTrack(it.name, dec);
+                      state.activeBuffer = dec;
+                      showToast("Geladen in Audacity 4: " + it.name);
+                    } catch (e) { showToast("Kon audioformaat niet decoderen."); }
+                  }
+                }),
+                el("button", {
+                  type: "button", className: "btn btn-sm", text: "Download",
+                  onClick: function () { downloadBlob(it.blob, it.name); }
+                }),
+                el("button", {
+                  type: "button", className: "btn btn-sm btn-madder", text: "Verwijder",
+                  onClick: function () {
+                    const dtx = db.transaction("items", "readwrite");
+                    dtx.objectStore("items").delete(it.id);
+                    dtx.oncomplete = renderSolidFiles;
+                  }
+                })
+              ])
+            ]));
+          });
+        };
+      }
+
+      async function saveToSolid(blob, name, folder) {
+        const db = await openSolidDb();
+        if (!db) { showToast("IndexedDB niet beschikbaar."); return; }
+        const hash = await sha256Hex(blob);
+        const tx = db.transaction("items", "readwrite");
+        tx.objectStore("items").add({
+          name: name, folder: folder || state.solid.activeFolder, blob: blob,
+          mime: blob.type || "audio/wav", sha256: hash, ts: Date.now()
+        });
+        tx.oncomplete = function () {
+          renderSolidFiles();
+          showToast("Opgeslagen in Solid map '" + (folder || state.solid.activeFolder) + "': " + name);
+        };
+      }
+
+      /* =======================================================================
+         9. MODULE 5, 6, 7, 8: GITAAR, DRUM, MIDI, AKKOORDEN, NOTATIE, WOLFRAM
+         ======================================================================= */
+      async function pluckGuitar(freq) {
+        await initEngine();
+        const ctx = state.ctx, now = ctx.currentTime;
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        o1.type = state.gtr.od ? "sawtooth" : "triangle"; o1.frequency.value = freq;
+        o2.type = "sine"; o2.frequency.value = freq * 2;
+        const flt = lockStereo(ctx.createBiquadFilter()); flt.type = "lowpass"; flt.frequency.value = state.gtr.tone;
+        const env = lockStereo(ctx.createGain());
+        env.gain.setValueAtTime(0.001, now); env.gain.linearRampToValueAtTime(state.gtr.hiZ ? 0.34 : 0.22, now + 0.008);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + 1.2);
+        o1.connect(flt); o2.connect(flt); flt.connect(env); env.connect(state.master);
+        o1.start(now); o2.start(now); o1.stop(now + 1.25); o2.stop(now + 1.25);
+      }
+
+      async function playDrum(type) {
+        await initEngine();
+        const ctx = state.ctx, now = ctx.currentTime;
+        const g = lockStereo(ctx.createGain()); g.connect(state.master);
+        if (type === "kick" || type === "tom") {
+          const o = ctx.createOscillator(); o.type = "sine";
+          o.frequency.setValueAtTime(type === "kick" ? 145 : 190, now);
+          o.frequency.exponentialRampToValueAtTime(type === "kick" ? 42 : 76, now + 0.16);
+          g.gain.setValueAtTime(0.65, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          o.connect(g); o.start(now); o.stop(now + 0.3);
+        } else {
+          const dur = type === "crash" ? 0.55 : (type === "openhat" ? 0.28 : 0.12);
+          const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+          const d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+          const src = ctx.createBufferSource(); src.buffer = buf;
+          const flt = lockStereo(ctx.createBiquadFilter());
+          flt.type = (type === "hat" || type === "openhat" || type === "crash") ? "highpass" : "bandpass";
+          flt.frequency.value = type === "rim" ? 2400 : (type === "snare" ? 1600 : 6200);
+          g.gain.setValueAtTime(0.35, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(flt); flt.connect(g); src.start(now);
+        }
+      }
+
+      const INSTRUMENTS = [
+        "grandpiano","rhodes","wurlitzer","clavinet","harpsichord","celesta","hammond","pipeorgan","accordion",
+        "acguitar","jazzguitar","rockguitar","uprightbass","ebass","sub808","strings","violin","cello","choir",
+        "harp","trumpet","sax","flute","clarinet","brass","polysynth","supersaw","ambientpad","marimba","vibraphone","kalimba"
+      ];
+
+      async function playMidiNote(midi, vel) {
+        await initEngine();
+        const ctx = state.ctx, now = ctx.currentTime, f = midiFreq(midi);
+        const amp = Math.max(0.05, ((vel || 100) / 127) * 0.25);
+        const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+        const inst = state.midi.inst;
+        o1.type = (inst.indexOf("piano") >= 0 || inst === "rhodes" || inst === "flute") ? "triangle" : (inst.indexOf("bass") >= 0 || inst === "sub808" ? "sine" : "sawtooth");
+        o2.type = "sine"; o2.frequency.value = f * 2; o1.frequency.value = f;
+        const env = lockStereo(ctx.createGain());
+        env.gain.setValueAtTime(0.001, now); env.gain.linearRampToValueAtTime(amp, now + 0.01); env.gain.exponentialRampToValueAtTime(0.0008, now + 0.95);
+        o1.connect(env); o2.connect(env); env.connect(state.nodes.midiFilter);
+        o1.start(now); o2.start(now); o1.stop(now + 1.0); o2.stop(now + 1.0);
+
+        const k = document.querySelector('#piano-bed [data-midi="' + midi + '"]');
+        if (k) { k.classList.add("is-on"); setTimeout(function () { k.classList.remove("is-on"); }, 260); }
+      }
+
+      function buildPiano() {
+        const bed = document.getElementById("piano-bed"); clearNode(bed);
+        const start = state.midi.keys61 ? 36 : 21, end = state.midi.keys61 ? 96 : 108;
+        const blacks = [1, 3, 6, 8, 10];
+        let wIdx = 0;
+        for (let m = start; m <= end; m++) {
+          if (blacks.indexOf(m % 12) === -1) {
+            const k = el("div", { className: "pk-white", "data-midi": m, text: (m % 12 === 0) ? midiName(m) : "" });
+            k.addEventListener("pointerdown", function (e) { e.preventDefault(); playMidiNote(m, 104); });
+            bed.appendChild(k); wIdx++;
+          } else {
+            const k = el("div", { className: "pk-black", "data-midi": m, style: "left:" + (wIdx * 26 - 9) + "px;" });
+            k.addEventListener("pointerdown", function (e) { e.preventDefault(); e.stopPropagation(); playMidiNote(m, 104); });
+            bed.appendChild(k);
+          }
+        }
+        bed.style.width = (wIdx * 26) + "px";
+      }
+
+      function buildMidiCC() {
+        const grid = document.getElementById("midi-cc-grid"); clearNode(grid);
+        state.midi.ccSlots.forEach(function (sl, idx) {
+          const valLbl = el("span", { className: "mono sub", text: String(sl.val) });
+          grid.appendChild(el("div", { className: "col", style: "gap:2px;" }, [
+            el("div", { className: "row-between" }, [
+              el("span", { className: "sub", text: "CC" + sl.cc + " " + sl.label }),
+              el("button", {
+                type: "button", className: "btn btn-sm", style: "min-height:28px; padding:2px 6px;", text: "Learn",
+                onClick: function () { state.midi.learnSlot = idx; showToast("Beweeg een fysieke knop op je MIDI controller."); }
+              })
+            ]),
+            el("input", {
+              type: "range", min: 0, max: 127, value: sl.val,
+              onInput: function (e) {
+                sl.val = parseInt(e.target.value, 10); valLbl.textContent = String(sl.val);
+                if (state.ctx && sl.cc === 7 && state.master) state.master.gain.value = (sl.val / 127) * 1.1;
+                if (state.ctx && sl.cc === 74 && state.nodes.midiFilter) state.nodes.midiFilter.frequency.value = 300 + (sl.val / 127) * 9000;
+              }
+            }),
+            valLbl
+          ]));
+        });
+      }
+
+      const ROOTS = { C:0,"C#":1,Db:1,D:2,"D#":3,Eb:3,E:4,F:5,"F#":6,Gb:6,G:7,"G#":8,Ab:8,A:9,"A#":10,Bb:10,B:11 };
+      function parseChords(raw) {
+        const toks = raw.replace(/[|,;[\]]+/g, " ").trim().split(/\s+/);
+        const out = [];
+        toks.forEach(function (t) {
+          const m = t.match(/^([A-Ga-g])([#b]?)(.*)$/);
+          if (!m) return;
+          const r = ROOTS[m[1].toUpperCase() + (m[2] || "")];
+          if (r === undefined) return;
+          const q = m[3] || "";
+          let iv = [0, 4, 7];
+          if (/^maj7/i.test(q)) iv = [0, 4, 7, 11];
+          else if (/^m7/i.test(q)) iv = [0, 3, 7, 10];
+          else if (/^m/i.test(q)) iv = [0, 3, 7];
+          else if (/^7/.test(q)) iv = [0, 4, 7, 10];
+          out.push({ label: t, notes: iv.map(function (s) { return 60 + r + s; }) });
+        });
+        state.midi.chords = out;
+        const box = document.getElementById("chord-buttons"); clearNode(box);
+        out.forEach(function (ch) {
+          box.appendChild(el("button", {
+            type: "button", className: "btn btn-sm", text: ch.label,
+            onClick: function () {
+              const st = state.midi.chordStyle;
+              ch.notes.forEach(function (n, idx) {
+                setTimeout(function () { playMidiNote(n, 98); }, st === "strum" ? idx * 40 : (st === "arp" ? idx * 120 : 0));
+              });
+            }
+          }));
+        });
+      }
+
+      function drawStaff() {
+        const cv = document.getElementById("canvas-staff"), ctx = cv.getContext("2d");
+        const w = cv.width, h = cv.height;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = "#374151"; ctx.lineWidth = 1.4;
+        for (let i = 0; i < 5; i++) {
+          const y = 40 + i * 16;
+          ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(w - 20, y); ctx.stroke();
+        }
+        ctx.fillStyle = "#1B4332"; ctx.font = "bold 42px serif";
+        ctx.fillText(state.not.clef === "treble" ? "𝄞" : "𝄢", 24, 86);
+        const base = state.not.clef === "treble" ? 64 : 43;
+        state.not.notes.forEach(function (m, idx) {
+          const x = 90 + idx * 30, y = Math.max(18, Math.min(h - 18, 104 - (m - base) * 4.5));
+          ctx.fillStyle = "#11151C";
+          ctx.beginPath(); ctx.ellipse(x, y, 7, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x + 6, y - 32); ctx.stroke();
+        });
+        document.getElementById("not-list").textContent = "Noten: " + (state.not.notes.length ? state.not.notes.map(midiName).join(" · ") : "(leeg)");
+      }
+
+      async function generateWolfram() {
+        await initEngine();
+        const sr = state.ctx.sampleRate, len = Math.floor(sr * 1.5), buf = state.ctx.createBuffer(2, len, sr);
+        const model = document.getElementById("sel-wf-model").value;
+        const f0 = parseFloat(document.getElementById("s-wf-f").value);
+        const mod = parseFloat(document.getElementById("s-wf-m").value);
+        const L = buf.getChannelData(0), R = buf.getChannelData(1);
+        let b0 = 0, b1 = 0, brown = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr; let y = 0;
+          if (model === "sin") y = Math.sin(2 * Math.PI * f0 * t);
+          else if (model === "saw") y = 2 * ((f0 * t) % 1) - 1;
+          else if (model === "sqr") y = Math.sin(2 * Math.PI * f0 * t) >= 0 ? 0.7 : -0.7;
+          else if (model === "tri") y = (2 / Math.PI) * Math.asin(Math.sin(2 * Math.PI * f0 * t));
+          else if (model === "white") y = (Math.random() * 2 - 1) * 0.6;
+          else if (model === "pink") { const w = Math.random() * 2 - 1; b0 = 0.99 * b0 + w * 0.04; b1 = 0.96 * b1 + w * 0.06; y = (b0 + b1 + w * 0.2) * 1.2; }
+          else if (model === "brown" || model === "color") { const w = Math.random() * 2 - 1; brown = (brown + 0.03 * w) / 1.02; y = brown * 3.0; }
+          else if (model === "am") y = Math.sin(2 * Math.PI * f0 * t) * (1 + Math.abs(mod) * 0.5 * Math.sin(2 * Math.PI * (f0 * 0.25) * t)) * 0.6;
+          else if (model === "fm") y = Math.sin(2 * Math.PI * f0 * t + Math.abs(mod) * 2.2 * Math.sin(2 * Math.PI * (f0 / 1.5) * t));
+          else if (model === "add") { for (let k = 1; k <= 8; k++) y += (Math.sin(2 * Math.PI * f0 * k * t) / k) * 0.5; }
+          const env = i < 400 ? i / 400 : (i > len - 800 ? (len - i) / 800 : 1);
+          const s = Math.max(-0.95, Math.min(0.95, y * 0.55 * env));
+          L[i] = s; R[i] = s;
+        }
+        state.wf.buffer = buf;
+        const src = state.ctx.createBufferSource(); src.buffer = buf; src.connect(state.master); src.start();
+        showToast("Wolfram AudioGenerator (" + model + ") afgespeeld.");
+      }
+
+      /* =======================================================================
+         10. MULTI-VIEWPORT & WCAG AAA CONTROLLER
+         ======================================================================= */
+      const VP_LIST = [
+        { id: "sec-audacity", label: "1. Audacity 4 Editor & Multitrack" },
+        { id: "sec-podcast",  label: "2. Multi-Mic Podcast & Export" },
+        { id: "sec-webrtc",   label: "3. WebRTC Livestreamer & Solid" },
+        { id: "sec-solid",    label: "4. W3C Solid Pod UI & IndexedDB" },
+        { id: "sec-guitar",   label: "5. Gitaar (Hi-Z) & Drum" },
+        { id: "sec-midi",     label: "6. MIDI Controller & Akkoorden" },
+        { id: "sec-notation", label: "7. Muzieknotatie & Notities" },
+        { id: "sec-wolfram",  label: "8. Wolfram & Modulaire Synth" }
+      ];
+      const vp = { mode: "split", vp1: "sec-audacity", vp2: "sec-podcast", col1: false, col2: false, font: 15, hi: false };
+
+      function applyViewports() {
+        const grid = document.getElementById("vp-grid");
+        const vp1Box = document.getElementById("vp1-box"), vp2Box = document.getElementById("vp2-box");
+        const s1 = document.getElementById("vp1-slot"), s2 = document.getElementById("vp2-slot"), all = document.getElementById("vp-all-slot");
+        VP_LIST.forEach(function (m) { const n = document.getElementById(m.id); if (n) all.appendChild(n); });
+        if (vp.mode === "all") {
+          grid.style.display = "none"; all.classList.remove("vp-parking");
+        } else {
+          grid.style.display = "grid"; all.classList.add("vp-parking");
+          s1.appendChild(document.getElementById(vp.vp1));
+          if (vp.mode === "split") {
+            grid.className = "vp-grid is-split"; vp2Box.style.display = "flex";
+            if (vp.vp2 === vp.vp1) vp.vp2 = (vp.vp1 === "sec-audacity" ? "sec-podcast" : "sec-audacity");
+            s2.appendChild(document.getElementById(vp.vp2));
+          } else {
+            grid.className = "vp-grid is-single"; vp2Box.style.display = "none";
+          }
+        }
+        document.getElementById("sel-vp1").value = vp.vp1;
+        document.getElementById("sel-vp2").value = vp.vp2;
+        document.getElementById("btn-vp-single").classList.toggle("is-active", vp.mode === "single");
+        document.getElementById("btn-vp-split").classList.toggle("is-active", vp.mode === "split");
+        document.getElementById("btn-vp-all").classList.toggle("is-active", vp.mode === "all");
+        document.querySelectorAll(".nav-sec").forEach(function (b) { b.classList.toggle("is-active", b.getAttribute("data-sec") === vp.vp1); });
+      }
+
+      /* =======================================================================
+         11. EVENT LISTENERS & OPSTART
+         ======================================================================= */
+      document.getElementById("btn-engine").addEventListener("click", initEngine);
+      document.getElementById("btn-rec").addEventListener("click", async function () {
+        await initEngine();
+        if (state.isRecording) {
+          state.isRecording = false;
+          if (state.recorder && state.recorder.state !== "inactive") state.recorder.stop();
+          this.textContent = "● Master REC"; this.setAttribute("aria-pressed", "false"); return;
+        }
+        state.recChunks = [];
+        const mime = pickRecorderMime("webm");
+        const mr = mime ? new MediaRecorder(state.recDest.stream, { mimeType: mime }) : new MediaRecorder(state.recDest.stream);
+        mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) state.recChunks.push(e.data); };
+        mr.onstop = async function () {
+          const blob = new Blob(state.recChunks, { type: mr.mimeType || "audio/webm" });
+          try {
+            const dec = await state.ctx.decodeAudioData((await blob.arrayBuffer()).slice(0));
+            state.activeBuffer = dec;
+            addAudTrack("Master Opname", dec);
+            showToast("Master opname geladen in Audacity 4!");
+          } catch (e) { showToast("Opname voltooid."); }
+        };
+        mr.start(200); state.recorder = mr; state.isRecording = true; state.recStart = performance.now();
+        this.textContent = "■ STOP REC"; this.setAttribute("aria-pressed", "true");
+      });
+
+      document.getElementById("btn-play").addEventListener("click", function () { document.getElementById("btn-aud-play").click(); });
+      document.getElementById("btn-stop").addEventListener("click", function () {
+        state.playSources.forEach(function (s) { try { s.stop(); } catch (e) {} }); state.playSources = [];
+        if (state.isRecording) document.getElementById("btn-rec").click();
+        if (state.drum.timer) { clearInterval(state.drum.timer); state.drum.timer = null; document.getElementById("btn-drum-seq").textContent = "▶ Groove: UIT"; document.getElementById("btn-drum-seq").classList.remove("is-active"); }
+        if (state.midi.chordTimer) { clearInterval(state.midi.chordTimer); state.midi.chordTimer = null; document.getElementById("btn-chord-play").textContent = "▶ Speel"; document.getElementById("btn-chord-play").classList.remove("is-active"); }
+      });
+
+      // WCAG AAA
+      document.getElementById("btn-font-dec").addEventListener("click", function () { vp.font = Math.max(12, vp.font - 1); document.documentElement.style.fontSize = vp.font + "px"; });
+      document.getElementById("btn-font-rst").addEventListener("click", function () { vp.font = 15; document.documentElement.style.fontSize = "15px"; });
+      document.getElementById("btn-font-inc").addEventListener("click", function () { vp.font = Math.min(20, vp.font + 1); document.documentElement.style.fontSize = vp.font + "px"; });
+      document.getElementById("btn-contrast").addEventListener("click", function () {
+        vp.hi = !vp.hi; document.documentElement.setAttribute("data-contrast", vp.hi ? "high" : "normal");
+        this.textContent = "Hoog Contrast: " + (vp.hi ? "AAN" : "UIT"); this.setAttribute("aria-pressed", String(vp.hi));
+      });
+
+      // Viewports
+      document.getElementById("btn-vp-single").addEventListener("click", function () { vp.mode = "single"; applyViewports(); });
+      document.getElementById("btn-vp-split").addEventListener("click", function () { vp.mode = "split"; applyViewports(); });
+      document.getElementById("btn-vp-all").addEventListener("click", function () { vp.mode = "all"; applyViewports(); });
+      document.getElementById("btn-vp-swap").addEventListener("click", function () { const t = vp.vp1; vp.vp1 = vp.vp2; vp.vp2 = t; vp.mode = "split"; applyViewports(); });
+      document.getElementById("btn-vp1-focus").addEventListener("click", function () { vp.mode = "single"; applyViewports(); });
+      document.getElementById("btn-vp2-close").addEventListener("click", function () { vp.mode = "single"; applyViewports(); });
+      document.getElementById("btn-vp1-collapse").addEventListener("click", function () { vp.col1 = !vp.col1; document.getElementById("vp1-box").classList.toggle("is-collapsed", vp.col1); this.textContent = vp.col1 ? "▸ Uitklappen" : "▾ Inklappen"; });
+      document.getElementById("btn-vp2-collapse").addEventListener("click", function () { vp.col2 = !vp.col2; document.getElementById("vp2-box").classList.toggle("is-collapsed", vp.col2); this.textContent = vp.col2 ? "▸ Uitklappen" : "▾ Inklappen"; });
+      document.getElementById("btn-vp-toggle-all").addEventListener("click", function () {
+        const next = !(vp.col1 && vp.col2); vp.col1 = next; vp.col2 = next;
+        document.getElementById("vp1-box").classList.toggle("is-collapsed", next);
+        document.getElementById("vp2-box").classList.toggle("is-collapsed", next);
+        this.textContent = next ? "▸ Klap Uit" : "▾ Klap In";
+      });
+      document.getElementById("sel-vp1").addEventListener("change", function (e) { vp.vp1 = e.target.value; applyViewports(); });
+      document.getElementById("sel-vp2").addEventListener("change", function (e) { vp.vp2 = e.target.value; vp.mode = "split"; applyViewports(); });
+      document.querySelectorAll(".vp-preset").forEach(function (b) {
+        b.addEventListener("click", function () { vp.vp1 = b.getAttribute("data-vp1"); vp.vp2 = b.getAttribute("data-vp2"); vp.mode = "split"; applyViewports(); });
+      });
+      document.querySelectorAll(".nav-sec").forEach(function (b) {
+        b.addEventListener("click", function () { vp.vp1 = b.getAttribute("data-sec"); if (vp.mode === "all") vp.mode = "split"; applyViewports(); });
+      });
+
+      // Module 1 Listeners
+      document.getElementById("btn-aud-demo").addEventListener("click", async function () {
+        await initEngine();
+        const sr = state.ctx.sampleRate, len = Math.floor(sr * 3.0), buf = state.ctx.createBuffer(2, len, sr);
+        const notes = [261.63, 329.63, 392.0, 523.25];
+        for (let c = 0; c < 2; c++) {
+          const d = buf.getChannelData(c);
+          for (let i = 0; i < len; i++) {
+            const t = i / sr, f = notes[Math.min(3, Math.floor(t / 0.75))], lt = t % 0.75;
+            d[i] = 0.35 * Math.sin(2 * Math.PI * f * t) * Math.exp(-lt * 2.5);
+          }
+        }
+        state.activeBuffer = buf;
+        addAudTrack("Demo Melodie", buf);
+      });
+      document.getElementById("in-aud-file").addEventListener("change", async function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        await initEngine();
+        const dec = await state.ctx.decodeAudioData((await f.arrayBuffer()).slice(0));
+        state.activeBuffer = dec; addAudTrack(f.name, dec); e.target.value = "";
+      });
+      document.getElementById("btn-aud-view").addEventListener("click", function () {
+        state.aud.viewMode = state.aud.viewMode === "wave" ? "spec" : "wave";
+        this.textContent = "Weergave: " + (state.aud.viewMode === "wave" ? "Golfvorm" : "Spectrogram");
+        this.setAttribute("aria-pressed", String(state.aud.viewMode === "spec"));
+        drawAudTimeline();
+      });
+      document.getElementById("btn-aud-play").addEventListener("click", async function () {
+        await initEngine();
+        state.playSources.forEach(function (s) { try { s.stop(); } catch (e) {} }); state.playSources = [];
+        const anySolo = state.aud.tracks.some(function (x) { return x.solo; });
+        const rate = state.aud.tempo * Math.pow(2, state.aud.pitch / 12);
+        state.aud.tracks.forEach(function (tr) {
+          if (!tr.buffer || tr.mute || (anySolo && !tr.solo)) return;
+          const s = state.ctx.createBufferSource(); s.buffer = tr.buffer; s.playbackRate.value = rate;
+          const g = lockStereo(state.ctx.createGain()); g.gain.value = tr.gain;
+          const p = state.ctx.createStereoPanner ? state.ctx.createStereoPanner() : null;
+          if (p) { p.pan.value = tr.pan; s.connect(g); g.connect(p); p.connect(state.master); }
+          else { s.connect(g); g.connect(state.master); }
+          s.start(0, Math.min(tr.buffer.duration - 0.05, state.aud.playhead));
+          state.playSources.push(s);
+        });
+      });
+      document.getElementById("btn-aud-zoom-in").addEventListener("click", function () { state.aud.zoom = Math.min(8, state.aud.zoom * 1.5); drawAudTimeline(); });
+      document.getElementById("btn-aud-zoom-out").addEventListener("click", function () { state.aud.zoom = Math.max(1, state.aud.zoom / 1.5); drawAudTimeline(); });
+      document.getElementById("btn-aud-add-track").addEventListener("click", function () { addAudTrack("Nieuw Spoor", null); });
+      document.getElementById("canvas-aud-timeline").addEventListener("click", function (ev) {
+        const tr = getActiveAudTrack(); if (!tr || !tr.buffer) return;
+        const r = this.getBoundingClientRect();
+        const pct = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+        state.aud.playhead = pct * (tr.buffer.duration / state.aud.zoom);
+        drawAudTimeline();
+      });
+      document.getElementById("s-aud-s").addEventListener("input", function (e) { state.aud.selStartPct = parseInt(e.target.value, 10); drawAudTimeline(); });
+      document.getElementById("s-aud-e").addEventListener("input", function (e) { state.aud.selEndPct = parseInt(e.target.value, 10); drawAudTimeline(); });
+      document.getElementById("s-aud-tempo").addEventListener("input", function (e) { state.aud.tempo = parseFloat(e.target.value); document.getElementById("v-aud-tempo").textContent = state.aud.tempo.toFixed(2) + "×"; });
+      document.getElementById("s-aud-pitch").addEventListener("input", function (e) { state.aud.pitch = parseInt(e.target.value, 10); document.getElementById("v-aud-pitch").textContent = state.aud.pitch + " st"; });
+      document.getElementById("btn-aud-undo").addEventListener("click", function () {
+        const item = state.aud.undoStack.pop(); if (!item) return;
+        const tr = state.aud.tracks[item.idx]; if (!tr) return;
+        state.aud.redoStack.push({ idx: item.idx, buf: cloneAudioBuffer(tr.buffer) });
+        tr.buffer = item.buf; drawAudTimeline(); showToast("Undo uitgevoerd.");
+      });
+      document.getElementById("btn-aud-redo").addEventListener("click", function () {
+        const item = state.aud.redoStack.pop(); if (!item) return;
+        const tr = state.aud.tracks[item.idx]; if (!tr) return;
+        state.aud.undoStack.push({ idx: item.idx, buf: cloneAudioBuffer(tr.buffer) });
+        tr.buffer = item.buf; drawAudTimeline(); showToast("Redo uitgevoerd.");
+      });
+      document.querySelectorAll(".aud-op").forEach(function (b) { b.addEventListener("click", function () { runAudOperation(b.getAttribute("data-op")); }); });
+      document.getElementById("btn-add-marker").addEventListener("click", function () {
+        const inp = document.getElementById("in-marker-txt");
+        state.aud.markers.push({ t: state.aud.playhead, label: inp.value.trim() || ("Hoofdstuk " + (state.aud.markers.length + 1)) });
+        inp.value = ""; renderAudMarkers(); drawAudTimeline();
+      });
+      document.getElementById("btn-aud-save-solid").addEventListener("click", function () {
+        const tr = getActiveAudTrack(); if (!tr || !tr.buffer) { showToast("Geen audio op actief spoor."); return; }
+        saveToSolid(encodeWav(tr.buffer, 16), tr.name.replace(/\s+/g, "-") + ".wav", "Opnames");
+      });
+      document.querySelectorAll(".fx-toggle").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          await initEngine();
+          const k = b.getAttribute("data-fx");
+          state.aud.fx[k] = !state.aud.fx[k];
+          b.textContent = b.textContent.split(":")[0] + ": " + (state.aud.fx[k] ? "AAN" : "UIT");
+          b.classList.toggle("is-active", state.aud.fx[k]); b.setAttribute("aria-pressed", String(state.aud.fx[k]));
+          applyMasterFx();
+        });
+      });
+      document.getElementById("s-fx-eql").addEventListener("input", function (e) { state.aud.fx.eqL = parseInt(e.target.value, 10); document.getElementById("v-fx-eql").textContent = state.aud.fx.eqL + " dB"; applyMasterFx(); });
+      document.getElementById("s-fx-eqm").addEventListener("input", function (e) { state.aud.fx.eqM = parseInt(e.target.value, 10); document.getElementById("v-fx-eqm").textContent = state.aud.fx.eqM + " dB"; applyMasterFx(); });
+      document.getElementById("s-fx-eqh").addEventListener("input", function (e) { state.aud.fx.eqH = parseInt(e.target.value, 10); document.getElementById("v-fx-eqh").textContent = state.aud.fx.eqH + " dB"; applyMasterFx(); });
+
+      // Module 2 Listeners
+      document.getElementById("btn-pod-scan").addEventListener("click", scanPodMics);
+      document.getElementById("btn-pod-add-mic").addEventListener("click", function () { createPodChannel("Gast " + (state.pod.channels.length)); renderPodMics(); });
+      document.getElementById("btn-pod-duck").addEventListener("click", function () {
+        state.pod.ducking = !state.pod.ducking;
+        this.textContent = "Auto-Ducking (Host): " + (state.pod.ducking ? "AAN" : "UIT");
+        this.classList.toggle("is-active", state.pod.ducking); this.setAttribute("aria-pressed", String(state.pod.ducking));
+        state.pod.channels.forEach(updatePodNodes);
+      });
+      document.getElementById("btn-pod-rec").addEventListener("click", async function () {
+        await initEngine();
+        if (state.pod.recording) {
+          state.pod.recording = false;
+          if (state.pod.recorder && state.pod.recorder.state !== "inactive") state.pod.recorder.stop();
+          this.textContent = "● Podcast REC"; this.setAttribute("aria-pressed", "false"); return;
+        }
+        state.pod.chunks = [];
+        const mime = pickRecorderMime("webm");
+        const mr = mime ? new MediaRecorder(state.recDest.stream, { mimeType: mime }) : new MediaRecorder(state.recDest.stream);
+        mr.ondataavailable = function (e) { if (e.data && e.data.size > 0) state.pod.chunks.push(e.data); };
+        mr.onstop = async function () {
+          const blob = new Blob(state.pod.chunks, { type: mr.mimeType || "audio/webm" });
+          try {
+            state.pod.lastBuffer = await state.ctx.decodeAudioData((await blob.arrayBuffer()).slice(0));
+            state.activeBuffer = state.pod.lastBuffer;
+            showToast("Podcast opname gereed (" + state.pod.lastBuffer.duration.toFixed(1) + "s)!");
+          } catch (e) { showToast("Podcast opname opgeslagen."); }
+        };
+        mr.start(250); state.pod.recorder = mr; state.pod.recording = true; state.pod.recStart = performance.now();
+        this.textContent = "■ STOP Podcast"; this.setAttribute("aria-pressed", "true");
+      });
+      document.getElementById("btn-pod-to-aud").addEventListener("click", function () {
+        const b = state.pod.lastBuffer || state.activeBuffer;
+        if (!b) { showToast("Neem eerst een podcast op."); return; }
+        addAudTrack("Podcast Opname", cloneAudioBuffer(b));
+        showToast("Podcast naar Audacity 4 gestuurd.");
+      });
+      document.getElementById("btn-pod-to-solid").addEventListener("click", function () {
+        const b = state.pod.lastBuffer || state.activeBuffer;
+        if (!b) { showToast("Neem eerst een podcast op."); return; }
+        saveToSolid(encodeWav(b, 16), "podcast-" + Date.now().toString().slice(-4) + ".wav", "Podcasts");
+      });
+      document.querySelectorAll(".exp-fmt").forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          const fmt = btn.getAttribute("data-fmt");
+          const tr = getActiveAudTrack();
+          const b = state.pod.lastBuffer || (tr && tr.buffer) || state.activeBuffer;
+          if (fmt === "rss") {
+            const chXml = state.aud.markers.map(function (m) { return "      <psc:chapter start=\"" + m.t.toFixed(2) + "\" title=\"" + m.label + "\" />"; }).join("\n");
+            const xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<rss version=\"2.0\" xmlns:psc=\"http://podlove.org/simple-chapters\">\n  <channel>\n    <title>Archiefmaatje Podcast</title>\n    <item>\n      <title>Aflevering " + new Date().toLocaleDateString() + "</title>\n      <psc:chapters version=\"1.2\">\n" + chXml + "\n      </psc:chapters>\n    </item>\n  </channel>\n</rss>";
+            downloadBlob(new Blob([xml], { type: "application/rss+xml" }), "podcast-feed.xml"); return;
+          }
+          if (fmt === "ttl") { downloadBlob(new Blob([document.getElementById("solid-ttl-preview").textContent], { type: "text/turtle" }), "podcast-pod.ttl"); return; }
+          if (fmt === "jsonld") {
+            const doc = { "@context": "https://www.w3.org/ns/ldp.jsonld", "@type": "schema:PodcastEpisode", created: new Date().toISOString(), chapters: state.aud.markers };
+            downloadBlob(new Blob([JSON.stringify(doc, null, 2)], { type: "application/ld+json" }), "podcast-metadata.jsonld"); return;
+          }
+          if (!b) { showToast("Geen opname beschikbaar om te exporteren (klik Demo Spoor of ● REC)."); return; }
+          if (fmt === "wav16") downloadBlob(encodeWav(b, 16), "podcast-16bit.wav");
+          else if (fmt === "wav24") downloadBlob(encodeWav(b, 24), "podcast-24bit.wav");
+          else if (fmt === "wav32") downloadBlob(encodeWav(b, 32), "podcast-32bit-float.wav");
+          else if (fmt === "aiff") downloadBlob(encodeAiff(b), "podcast.aiff");
+          else if (fmt === "au") downloadBlob(encodeAu(b), "podcast.au");
+          else if (fmt === "pcm") downloadBlob(encodeRawPcm(b), "podcast-16bit-stereo.pcm");
+          else if (fmt === "webm128" || fmt === "webm256" || fmt === "ogg" || fmt === "mp4") {
+            showToast("Coderen naar " + fmt.toUpperCase() + "…");
+            const pref = fmt.startsWith("webm") ? "webm" : fmt;
+            const br = fmt === "webm256" ? 256000 : 128000;
+            const blob = await transcodeBufferViaRecorder(b, pref, br);
+            if (blob) downloadBlob(blob, "podcast." + (pref === "ogg" ? "ogg" : (pref === "mp4" ? "mp4" : "webm")));
+            else showToast("Formaat niet ondersteund door deze browser.");
+          }
+        });
+      });
+
+      // Module 3 Listeners (WebRTC)
+      document.getElementById("btn-rtc-loopback").addEventListener("click", runRtcLoopback);
+      document.getElementById("btn-rtc-close").addEventListener("click", closeRtc);
+      document.getElementById("btn-rtc-offer").addEventListener("click", async function () {
+        const pcA = await createRtcSender();
+        const offer = await pcA.createOffer();
+        offer.sdp = mungeOpusStereoSdp(offer.sdp, parseInt(document.getElementById("sel-rtc-bitrate").value, 10));
+        await pcA.setLocalDescription(offer);
+        document.getElementById("ta-rtc-offer").value = offer.sdp;
+        document.getElementById("rtc-offer-hash").textContent = "SHA-256: " + (await sha256Hex(offer.sdp));
+        document.getElementById("rtc-status-pill").textContent = "Status: Offer Gereed";
+      });
+      document.getElementById("btn-rtc-answer").addEventListener("click", async function () {
+        const offerSdp = document.getElementById("ta-rtc-offer").value.trim();
+        if (!offerSdp) { showToast("Plak eerst een SDP Offer."); return; }
+        const pcB = new RTCPeerConnection({ iceServers: [] });
+        state.rtc.pcB = pcB;
+        pcB.ondatachannel = function (ev) { state.rtc.dcB = ev.channel; ev.channel.onmessage = function (m) { appendRtcChat("Ontvanger: " + m.data); }; };
+        await pcB.setRemoteDescription({ type: "offer", sdp: offerSdp });
+        const ans = await pcB.createAnswer();
+        ans.sdp = mungeOpusStereoSdp(ans.sdp, parseInt(document.getElementById("sel-rtc-bitrate").value, 10));
+        await pcB.setLocalDescription(ans);
+        document.getElementById("ta-rtc-answer").value = ans.sdp;
+        document.getElementById("rtc-answer-hash").textContent = "SHA-256: " + (await sha256Hex(ans.sdp));
+      });
+      document.getElementById("btn-rtc-apply").addEventListener("click", async function () {
+        const ansSdp = document.getElementById("ta-rtc-answer").value.trim();
+        if (!state.rtc.pcA || !ansSdp) { showToast("Maak eerst een Offer en plak de Answer."); return; }
+        await state.rtc.pcA.setRemoteDescription({ type: "answer", sdp: ansSdp });
+        document.getElementById("rtc-status-pill").textContent = "Status: Verbonden";
+        startRtcStatsLoop(state.rtc.pcA);
+      });
+      document.getElementById("btn-rtc-send").addEventListener("click", function () {
+        const inp = document.getElementById("in-rtc-chat"), txt = inp.value.trim();
+        if (!txt) return;
+        if (state.rtc.dcA && state.rtc.dcA.readyState === "open") { state.rtc.dcA.send(txt); appendRtcChat("Verzonden: " + txt); }
+        else appendRtcChat("Lokaal: " + txt + " (start eerst Loopback of Offer/Answer)");
+        inp.value = "";
+      });
+      document.getElementById("btn-rtc-rec").addEventListener("click", async function () {
+        await initEngine();
+        if (state.rtc.recording) {
+          state.rtc.recording = false;
+          if (state.rtc.recorder && state.rtc.recorder.state !== "inactive") state.rtc.recorder.stop();
+          this.textContent = "● Neem Livestream Op"; this.setAttribute("aria-pressed", "false"); return;
+        }
+        state.rtc.chunks = []; state.rtc.lastBytes = 0;
+        const fmt = document.getElementById("sel-rtc-recfmt").value;
+        const mime = pickRecorderMime(fmt === "ogg" ? "ogg" : "webm");
+        const mr = mime ? new MediaRecorder(state.recDest.stream, { mimeType: mime }) : new MediaRecorder(state.recDest.stream);
+        mr.ondataavailable = function (e) {
+          if (e.data && e.data.size > 0) {
+            state.rtc.chunks.push(e.data); state.rtc.lastBytes += e.data.size;
+            const sec = Math.floor((performance.now() - state.rtc.recStart) / 1000);
+            document.getElementById("rtc-rec-info").textContent = "Opname: " + String(Math.floor(sec / 60)).padStart(2, "0") + ":" + String(sec % 60).padStart(2, "0") + " · " + (state.rtc.lastBytes / 1048576).toFixed(2) + " MB";
+          }
+        };
+        mr.onstop = function () {
+          state.rtc.lastBlob = new Blob(state.rtc.chunks, { type: mr.mimeType || "audio/webm" });
+          showToast("Livestream opname klaar om op te slaan in Solid.");
+        };
+        mr.start(300); state.rtc.recorder = mr; state.rtc.recording = true; state.rtc.recStart = performance.now();
+        this.textContent = "■ Stop Livestream Opname"; this.setAttribute("aria-pressed", "true");
+      });
+      document.getElementById("btn-rtc-save-solid").addEventListener("click", async function () {
+        if (!state.rtc.lastBlob) { showToast("Neem eerst een livestream op."); return; }
+        const fmt = document.getElementById("sel-rtc-recfmt").value;
+        let outBlob = state.rtc.lastBlob, ext = fmt === "ogg" ? "ogg" : "webm";
+        if (fmt === "wav") {
+          try {
+            await initEngine();
+            const dec = await state.ctx.decodeAudioData((await state.rtc.lastBlob.arrayBuffer()).slice(0));
+            outBlob = encodeWav(dec, 16); ext = "wav";
+          } catch (e) {}
+        }
+        await saveToSolid(outBlob, "livestream-" + Date.now().toString().slice(-4) + "." + ext, "Livestreams");
+      });
+
+      // Module 4 Listeners (Solid)
+      document.getElementById("btn-solid-add-folder").addEventListener("click", function () {
+        const inp = document.getElementById("in-solid-folder"), n = inp.value.trim();
+        if (!n || state.solid.folders.indexOf(n) !== -1) return;
+        state.solid.folders.push(n); state.solid.activeFolder = n; inp.value = "";
+        renderSolidFolders(); renderSolidFiles();
+      });
+      document.getElementById("btn-solid-save-cur").addEventListener("click", function () {
+        const tr = getActiveAudTrack(), b = (tr && tr.buffer) || state.activeBuffer;
+        if (!b) { showToast("Geen actieve audio om op te slaan."); return; }
+        saveToSolid(encodeWav(b, 16), "studio-" + Date.now().toString().slice(-4) + ".wav", state.solid.activeFolder);
+      });
+      document.getElementById("in-solid-upload").addEventListener("change", function (e) {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        saveToSolid(f, f.name, state.solid.activeFolder); e.target.value = "";
+      });
+      document.getElementById("btn-solid-ttl").addEventListener("click", function () {
+        downloadBlob(new Blob([document.getElementById("solid-ttl-preview").textContent], { type: "text/turtle" }), "solid-pod.ttl");
+      });
+      document.getElementById("btn-solid-jsonld").addEventListener("click", function () {
+        const doc = { "@context": "https://www.w3.org/ns/ldp.jsonld", "@type": "ldp:BasicContainer", folder: state.solid.activeFolder, folders: state.solid.folders, exported: new Date().toISOString() };
+        downloadBlob(new Blob([JSON.stringify(doc, null, 2)], { type: "application/ld+json" }), "solid-pod.jsonld");
+      });
+      document.getElementById("btn-solid-sync-toggle").addEventListener("click", function () {
+        state.solid.syncOn = !state.solid.syncOn;
+        this.textContent = "Externe Solid Sync: " + (state.solid.syncOn ? "AAN" : "UIT (Alleen IndexedDB)");
+        this.classList.toggle("is-active", state.solid.syncOn); this.setAttribute("aria-pressed", String(state.solid.syncOn));
+      });
+
+      // Module 5, 6, 7, 8 Listeners
+      [["btn-gtr-hiz","hiZ","Hi-Z Boost"],["btn-gtr-od","od","Overdrive"],["btn-gtr-ch","ch","Chorus"],["btn-gtr-dly","dly","Delay"]].forEach(function (x) {
+        document.getElementById(x[0]).addEventListener("click", function () {
+          state.gtr[x[1]] = !state.gtr[x[1]];
+          this.textContent = x[2] + ": " + (state.gtr[x[1]] ? "AAN" : "UIT");
+          this.classList.toggle("is-active", state.gtr[x[1]]); this.setAttribute("aria-pressed", String(state.gtr[x[1]]));
+        });
+      });
+      document.getElementById("s-gtr-drv").addEventListener("input", function (e) { state.gtr.drive = parseInt(e.target.value, 10); document.getElementById("v-gtr-drv").textContent = state.gtr.drive + "%"; });
+      document.getElementById("s-gtr-tone").addEventListener("input", function (e) { state.gtr.tone = parseInt(e.target.value, 10); document.getElementById("v-gtr-tone").textContent = state.gtr.tone + " Hz"; });
+      document.querySelectorAll(".gtr-str").forEach(function (b) { b.addEventListener("click", function () { pluckGuitar(parseFloat(b.getAttribute("data-f"))); }); });
+      document.getElementById("btn-gtr-power").addEventListener("click", function () { [82.41, 123.47, 164.81].forEach(pluckGuitar); });
+      document.getElementById("btn-gtr-tuner").addEventListener("click", function () { pluckGuitar(440); });
+      document.querySelectorAll(".drum-pad").forEach(function (b) { b.addEventListener("click", function () { playDrum(b.getAttribute("data-d")); }); });
+      document.getElementById("s-drum-bpm").addEventListener("input", function (e) { state.drum.bpm = parseInt(e.target.value, 10); document.getElementById("v-drum-bpm").textContent = state.drum.bpm + " BPM"; });
+      document.getElementById("btn-drum-seq").addEventListener("click", function () {
+        if (state.drum.timer) { clearInterval(state.drum.timer); state.drum.timer = null; this.textContent = "▶ Groove: UIT"; this.classList.remove("is-active"); this.setAttribute("aria-pressed", "false"); return; }
+        const pat = [["kick","hat"],["hat"],["snare","hat"],["hat"]]; let i = 0;
+        pat[0].forEach(playDrum); i = 1;
+        state.drum.timer = setInterval(function () { pat[i++ % pat.length].forEach(playDrum); }, Math.round(60000 / state.drum.bpm / 2));
+        this.textContent = "■ Groove: AAN"; this.classList.add("is-active"); this.setAttribute("aria-pressed", "true");
+      });
+
+      document.getElementById("btn-midi-connect").addEventListener("click", async function () {
+        if (!("requestMIDIAccess" in navigator)) { showToast("Web MIDI niet ondersteund in deze browser."); return; }
+        try {
+          const acc = await navigator.requestMIDIAccess({ sysex: state.midi.sysex });
+          state.midi.access = acc;
+          const sel = document.getElementById("sel-midi-in"); clearNode(sel);
+          sel.appendChild(el("option", { value: "all", text: "Alle MIDI Inputs" }));
+          let cnt = 0;
+          acc.inputs.forEach(function (inp) {
+            cnt++; sel.appendChild(el("option", { value: inp.id, text: inp.name || "USB MIDI" }));
+            inp.onmidimessage = function (ev) {
+              const d = ev.data; if (!d || d.length < 2) return;
+              const cmd = d[0] & 0xF0;
+              if (cmd === 0x90 && d[2] > 0) playMidiNote(d[1], d[2]);
+              else if (cmd === 0xB0 && state.midi.learnSlot >= 0) {
+                state.midi.ccSlots[state.midi.learnSlot].cc = d[1]; state.midi.learnSlot = -1; buildMidiCC();
+              }
+            };
+          });
+          document.getElementById("midi-pill").textContent = cnt + " MIDI apparaat/apparaten";
+        } catch (e) { showToast("Web MIDI toegang geweigerd."); }
+      });
+      document.getElementById("btn-midi-sysex").addEventListener("click", function () { state.midi.sysex = !state.midi.sysex; this.textContent = "SysEx: " + (state.midi.sysex ? "AAN" : "UIT"); this.classList.toggle("is-active", state.midi.sysex); });
+      document.getElementById("btn-midi-size").addEventListener("click", function () { state.midi.keys61 = !state.midi.keys61; this.textContent = state.midi.keys61 ? "GX61 (61 Toetsen)" : "88 Toetsen"; buildPiano(); });
+      document.getElementById("sel-midi-genre").addEventListener("change", function (e) { state.midi.genre = e.target.value; showToast("Genre: " + e.target.value); });
+      document.getElementById("sel-midi-inst").addEventListener("change", function (e) { state.midi.inst = e.target.value; });
+      document.getElementById("sel-chord-style").addEventListener("change", function (e) { state.midi.chordStyle = e.target.value; });
+      document.getElementById("btn-chord-parse").addEventListener("click", function () { parseChords(document.getElementById("in-chords").value); });
+      document.getElementById("btn-chord-play").addEventListener("click", function () {
+        if (state.midi.chordTimer) { clearInterval(state.midi.chordTimer); state.midi.chordTimer = null; this.textContent = "▶ Speel"; this.classList.remove("is-active"); return; }
+        parseChords(document.getElementById("in-chords").value);
+        if (!state.midi.chords.length) return;
+        let idx = 0;
+        const step = function () {
+          const ch = state.midi.chords[idx++ % state.midi.chords.length];
+          ch.notes.forEach(function (n, k) { setTimeout(function () { playMidiNote(n, 96); }, state.midi.chordStyle === "arp" ? k * 110 : 0); });
+        };
+        step(); state.midi.chordTimer = setInterval(step, 1100);
+        this.textContent = "■ Stop"; this.classList.add("is-active");
+      });
+
+      document.getElementById("sel-clef").addEventListener("change", function (e) { state.not.clef = e.target.value; drawStaff(); });
+      document.getElementById("canvas-staff").addEventListener("click", function (ev) {
+        const r = this.getBoundingClientRect(), y = ((ev.clientY - r.top) / r.height) * this.height;
+        const base = state.not.clef === "treble" ? 64 : 43;
+        const note = Math.max(36, Math.min(88, Math.round(base + ((104 - y) / 4.5))));
+        state.not.notes.push(note); if (state.not.notes.length > 24) state.not.notes.shift();
+        drawStaff(); playMidiNote(note, 96);
+      });
+      document.getElementById("btn-not-play").addEventListener("click", function () { state.not.notes.forEach(function (n, i) { setTimeout(function () { playMidiNote(n, 95); }, i * 260); }); });
+      document.getElementById("btn-not-undo").addEventListener("click", function () { state.not.notes.pop(); drawStaff(); });
+      document.getElementById("btn-not-clear").addEventListener("click", function () { state.not.notes = []; drawStaff(); });
+      document.getElementById("btn-not-png").addEventListener("click", function () {
+        const a = el("a", { href: document.getElementById("canvas-staff").toDataURL("image/png"), download: "partituur.png" });
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      });
+      document.querySelectorAll(".btn-clr-note").forEach(function (b) {
+        b.addEventListener("click", function () { const id = b.getAttribute("data-t"); document.getElementById(id).value = ""; try { localStorage.removeItem("arch_pro_" + id); } catch (e) {} });
+      });
+      document.getElementById("btn-notes-save").addEventListener("click", function () {
+        ["note-lyrics","note-chords","note-script"].forEach(function (id) { try { localStorage.setItem("arch_pro_" + id, document.getElementById(id).value); } catch (e) {} });
+        showToast("Notities lokaal bewaard.");
+      });
+      document.getElementById("btn-notes-export").addEventListener("click", function () {
+        const txt = "=== SONGTEKST ===\n" + document.getElementById("note-lyrics").value + "\n\n=== AKKOORDEN ===\n" + document.getElementById("note-chords").value + "\n\n=== PODCAST DRAAIBOEK ===\n" + document.getElementById("note-script").value;
+        downloadBlob(new Blob([txt], { type: "text/plain" }), "studio-notities.txt");
+      });
+
+      document.getElementById("s-wf-f").addEventListener("input", function (e) { document.getElementById("v-wf-f").textContent = e.target.value + " Hz"; });
+      document.getElementById("s-wf-m").addEventListener("input", function (e) { document.getElementById("v-wf-m").textContent = parseFloat(e.target.value).toFixed(1); });
+      document.getElementById("btn-wf-gen").addEventListener("click", generateWolfram);
+      document.getElementById("btn-wf-to-aud").addEventListener("click", async function () {
+        if (!state.wf.buffer) await generateWolfram();
+        addAudTrack("Wolfram Synth", cloneAudioBuffer(state.wf.buffer));
+        showToast("Wolfram Audio naar Audacity 4 gestuurd.");
+      });
+      [["btn-mod-vco2","vco2","VCO 2"],["btn-mod-vcf","vcf","VCF Filter"],["btn-mod-lfo","lfo","LFO"]].forEach(function (x) {
+        document.getElementById(x[0]).addEventListener("click", function () {
+          state.mod[x[1]] = !state.mod[x[1]];
+          this.textContent = x[2] + ": " + (state.mod[x[1]] ? "AAN" : "UIT");
+          this.classList.toggle("is-active", state.mod[x[1]]); this.setAttribute("aria-pressed", String(state.mod[x[1]]));
+        });
+      });
+      document.getElementById("s-m-cut").addEventListener("input", function (e) { state.mod.cut = parseInt(e.target.value, 10); document.getElementById("v-m-cut").textContent = state.mod.cut + " Hz"; });
+      document.getElementById("s-m-lfo").addEventListener("input", function (e) { state.mod.lfoRate = parseFloat(e.target.value); document.getElementById("v-m-lfo").textContent = state.mod.lfoRate.toFixed(1) + " Hz"; });
+      document.getElementById("s-m-atk").addEventListener("input", function (e) { state.mod.atk = parseFloat(e.target.value); document.getElementById("v-m-atk").textContent = state.mod.atk.toFixed(2) + "s"; });
+      document.getElementById("s-m-rel").addEventListener("input", function (e) { state.mod.rel = parseFloat(e.target.value); document.getElementById("v-m-rel").textContent = state.mod.rel.toFixed(2) + "s"; });
+      document.querySelectorAll(".mod-play").forEach(function (b) {
+        b.addEventListener("click", async function () {
+          await initEngine();
+          const ctx = state.ctx, now = ctx.currentTime, f = midiFreq(parseInt(b.getAttribute("data-m"), 10));
+          const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = f;
+          const vca = lockStereo(ctx.createGain());
+          vca.gain.setValueAtTime(0.001, now); vca.gain.linearRampToValueAtTime(0.24, now + state.mod.atk);
+          vca.gain.exponentialRampToValueAtTime(0.0008, now + state.mod.atk + 0.35 + state.mod.rel);
+          let dest = vca;
+          if (state.mod.vcf) {
+            const flt = lockStereo(ctx.createBiquadFilter()); flt.type = "lowpass"; flt.frequency.value = state.mod.cut;
+            flt.connect(vca); dest = flt;
+          }
+          o1.connect(dest);
+          if (state.mod.vco2) {
+            const o2 = ctx.createOscillator(); o2.type = "square"; o2.frequency.value = f * 0.5;
+            o2.connect(dest); o2.start(now); o2.stop(now + state.mod.atk + 0.4 + state.mod.rel);
+          }
+          vca.connect(state.master); o1.start(now); o1.stop(now + state.mod.atk + 0.4 + state.mod.rel);
+        });
+      });
+
+      /* =======================================================================
+         12. LIVE METERS & INITIALISATIE
+         ======================================================================= */
+      const vuArr = new Uint8Array(256);
+      function meterLoop() {
+        if (state.isRecording) {
+          const s = (performance.now() - state.recStart) / 1000;
+          document.getElementById("timecode").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0") + "." + Math.floor((s % 1) * 10);
+        }
+        if (state.pod.recording) {
+          const s = (performance.now() - state.pod.recStart) / 1000;
+          document.getElementById("pod-timer").textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(Math.floor(s % 60)).padStart(2, "0") + "." + Math.floor((s % 1) * 10);
+        }
+        const mBar = document.getElementById("vu-pod-master");
+        if (mBar) mBar.style.width = Math.min(100, Math.round(state.workletPeak * 140)) + "%";
+        state.pod.channels.forEach(function (ch) {
+          if (ch.nodes && ch.nodes.an) {
+            ch.nodes.an.getByteTimeDomainData(vuArr);
+            let sq = 0; for (let i = 0; i < vuArr.length; i++) { const v = (vuArr[i] - 128) / 128; sq += v * v; }
+            const elBar = document.getElementById("vu-pod-ch-" + ch.id);
+            if (elBar) elBar.style.width = Math.min(100, Math.round(Math.sqrt(sq / vuArr.length) * 320)) + "%";
+          }
+        });
+        requestAnimationFrame(meterLoop);
+      }
+
+      window.addEventListener("load", function () {
+        ["sel-vp1", "sel-vp2"].forEach(function (id) {
+          const s = document.getElementById(id); clearNode(s);
+          VP_LIST.forEach(function (m) { s.appendChild(el("option", { value: m.id, text: m.label })); });
+        });
+        const iSel = document.getElementById("sel-midi-inst");
+        INSTRUMENTS.forEach(function (name) { iSel.appendChild(el("option", { value: name, text: name })); });
+        iSel.value = "polysynth";
+
+        ["note-lyrics","note-chords","note-script"].forEach(function (id) {
+          try { const v = localStorage.getItem("arch_pro_" + id); if (v) document.getElementById(id).value = v; } catch (e) {}
+        });
+
+        addAudTrack("Spoor 1 (Hoofdspoor)", null);
+        renderAudMarkers();
+        ["Host 1", "Gast 1", "Gast 2", "Sfeer / Muziek"].forEach(createPodChannel);
+        renderPodMics();
+        drawPodPolar();
+        renderSolidFolders();
+        renderSolidFiles();
+        buildPiano();
+        buildMidiCC();
+        parseChords(document.getElementById("in-chords").value);
+        drawStaff();
+        applyViewports();
+        requestAnimationFrame(meterLoop);
+
+        if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+          navigator.mediaDevices.addEventListener("devicechange", scanPodMics);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
