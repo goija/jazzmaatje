@@ -1,4 +1,64 @@
 # Jazzmaatje
+
+De cockpit bundelt meerdere zelfstandige, offline-first toepassingen in één browseromgeving (met zijbalkmodules, hoofd-tabs en export-/auditfuncties), zonder externe cloud- of Python-afhankelijkheden.
+
+### Zijbalk-toepassingen (bediening, transport & kluis)
+
+* **Web Serial & NMEA-Simulator:** Leest NMEA-0183-stromen uit (bijv. een VK-162 GPS op 9600 baud) met chunk-buffering, XOR-controle, Ubuntu-fix-kopie en een 1 Hz simulator met automatische fallback.
+
+
+* **Zero-Python WebRTC P2P:** Zet serverless `RTCPeerConnection`-koppelingen op (`iceServers: []`) met datakanalen voor `nmea`, `geodesie`, `solid-pod` en `bestand` (inclusief 16 KB-chunks en SHA-256-verificatie).
+
+
+* **W3C Solid POD Vault & Exports:** Beheert snapshots in RAM (en optioneel LDP `PUT`/`GET`), genereert RDF/Turtle (`.ttl`) en `.acl`, berekent SHA-256-hashes en exporteert `.gpx`, `.nmea`, `.geojson`, `.aprs` en `.md`.
+
+
+* **Web Audio Sonificatie & W3C API's:** Koppelt GPS/navigatie aan geluid (Wuxing-akkoorden, XTE-stereobaken, 1 Hz PPS-puls) en ontsluit browser-API's zoals Geolocation, Wake Lock, SpeechSynthesis en vibratie.
+
+
+
+### Hoofd-tabs (analyse, navigatie & rekenmodules)
+
+1. **GPS Cockpit:** Visualiseert satellieten (`$GPGSV`/`$GPGSA`), SNR-balken, kompas met XTE-CDI en Jean Meeus zon-/maanstanden naast DOP- en Garmin-foutmaten (`$PGRME`).
+
+
+2. **Track & Ankerwacht:** Tekent spoor, waypoints en AIS-doelen (`!AIVDM`), houdt afstand/snelheid bij, bewaakt een ankerstraal met alarm en toont OpenCPN-marinewaarden (`$SDDBT`, `$WIMWV`, `$YXMTW`).
+
+
+3. **Radio & NTP:** Berekent Maidenhead QTH, stelt APRS-frames samen en synchroniseert 15-seconden FT8-slots met klokdrift uit `$GPZDA`.
+
+
+4. **Geodesie & Planimeter:** Rekent tussen WGS84, RD New (`EPSG:28992`), UTM en ECEF, berekent grootcirkel/loxodroom, reduceert theodolietmetingen en meet oppervlaktes via klikpunten.
+
+
+5. **60 JiaZi & Möbius:** Berekent de vier pilaren, Wuxing-relaties, Maya Tzolk'in/maancycli en een visualisatie van 60/120-staps Möbiusbanden.
+
+
+6. **LAN & Wireshark:** Bouwt displayfilters (o.a. `stun || turnchannel`, mDNS, Cast, `gpsd`), controleert WebRTC-ICE op externe lekken en ontleedt netwerkscans naar CSV/JSON/Markdown/POD.
+
+
+7. **NMEA Inspector & Gids:** Filtert OpenCPN-zinnen, genereert autopilot-uitvoer (`$ECAPB`/`$ECRMB`/`$ECXTE`), converteert `ddmm.mmmm` naar DD/DMS en doorzoekt een naslagwerk van NMEA/Garmin-codes.
+
+
+8. **Getaltheorie & While:** Ontbindt getallen (standaard `6179`), berekent $\mu(n)$, $\Lambda(n)$ en $\phi(n)$, draait Kaprekar `6174` met repdigit/cyclus-guard, SPF-zeef + Riemann $R(x)$ en Dijkstra.
+
+
+9. **ELS Decider (BlooP/FlooP):** Zoekt syntactische equidistant letter sequences in genormaliseerde tekst met matrix-overlay, een begrensde `FlooP`/MU-LOOP-simulator en RDF/Turtle- + Markdown-export (plus nulmodel-vergelijking in de uitgebouwde variant).
+
+
+10. **Turing Decider & Tests:** Simuleert stap-voor-stap Turingmachines op een tape (`even_bin`, palindroom, begrensde Kaprekar-check en `MU-LOOP`-guard), vergelijkt rekenklassen en draait ingesloten unit-tests.
+
+
+11. **Audio/MIDI-Controller Brug (uitbreiding):** Verbindt een ruwe audio-ingang (`getUserMedia` zonder spraakfilters) met `GainNode`/`BiquadFilterNode`, Web MIDI (`CC`) en seriële controllercommando's (`GAIN`, `FILTER`, `CC`).
+
+### Aangrenzende documentatie- en archiefcontext
+
+* **Jazzmaatje (`jazzmaatje_documentatie_rdf_beschrijving.md`):** Legt een RDF/Turtle- en Markdown-beschrijving vast voor de jazz-muziek-/archiefstudio (met expliciete vermelding dat live-inhoud op de remote URL niet via zoekresultaten is geverifieerd en met dezelfde persoonlijke gebruiksvoorwaarden).
+
+
+
+Welke van deze toepassingen wil je als eerste in detail nalopen of testen met eigen data?
+
 ## Terminatie & Guards (BlooP / FlooP-parallel)
 De Kaprekar- en iteratielussen combineren een harde staplimiet (`maxIter`, analoog aan de *bounded loop*-gedachte uit BlooP) met domeinspecifieke guard-checks (repdigits zoals `1111` en herhaalde toestanden in `seen`). Zo blijft de UI responsief bij onbegrensde zoeklussen (*FlooP / μ-zoeken*) zonder te doen alsof een runtime-limiet het stopprobleem oplost.
 
